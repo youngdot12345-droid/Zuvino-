@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090b12">
+  <meta name="description" content="Create or access your Zunivo account.">
   <title>Join Zunivo</title>
   <link rel="stylesheet" href="auth.css">
 </head>
@@ -14,15 +15,15 @@
       <p class="eyebrow">YOUR PEOPLE. YOUR MOMENTS.</p>
       <h1 id="heading">Create your account</h1>
       <p class="sub" id="subheading">Join Zunivo and discover something new.</p>
-      <div class="switcher"><button class="choice active" id="signupTab">Sign up</button><button class="choice" id="loginTab">Log in</button></div>
+      <div class="switcher"><button class="choice active" id="signupTab" type="button">Sign up</button><button class="choice" id="loginTab" type="button">Log in</button></div>
       <form id="authForm" novalidate>
         <label id="nameLabel">Full name<input id="name" name="name" autocomplete="name" placeholder="Enter your name" required></label>
         <label>Email address<input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
         <label>Password<input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></label>
         <button class="submit" type="submit" id="submitBtn">Create account <span>→</span></button>
-        <p class="notice" id="notice" role="status" aria-live="polite">Demo screen only — account creation is not connected yet.</p>
+        <p class="notice" id="notice" role="status" aria-live="polite">Sign up or log in securely with Zunivo authentication.</p>
       </form>
-      <p class="terms">Your username and profile details can be completed after account verification. Use an email address you can access.</p>
+      <p class="terms">Email verification is required for new accounts. Use an email address you can access. Never share your password or verification code.</p>
     </section>
     <a class="back" href="index.html">← Back to Discover</a>
   </main>
