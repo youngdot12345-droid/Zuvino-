@@ -12,7 +12,7 @@ Zunivo is an Android-first social entertainment concept focused on short-form vi
 - Explore, Create, Inbox, and Profile navigation placeholders
 
 ## Run locally
-Install Node.js, then run `npm install` and `npm run dev`. Open the local URL printed by Vite (normally `http://localhost:5173`). The authentication SDK requires the Vite build; opening `index.html` directly as a file will not work.
+Install Node.js 22, copy `.env.example` to `.env.local`, then run `npm install` and `npm run dev`. Open the local URL printed by Vite (normally `http://localhost:5173`). The authentication SDK requires the Vite build; opening `index.html` directly as a file will not work.
 
 ## Database and authentication foundation
 - Neon PostgreSQL project `zunivo` is provisioned (PostgreSQL 16, main branch).
@@ -28,7 +28,8 @@ Install Node.js, then run `npm install` and `npm run dev`. Open the local URL pr
 - The frontend now uses the official `@neon/auth` client through a Vite build.
 - Sign-up, sign-in, and email verification-code submission are wired to the existing Neon Auth branch.
 - `http://localhost:5173` is allowlisted for local development only. The production app origin has not been supplied or allowlisted.
-- The browser contains only the public Neon Auth URL. No database connection string or server secret is included.
+- The browser reads the public Neon Auth URL from `VITE_NEON_AUTH_URL`; no database connection string or server secret is included.
+- Copy `.env.example` to `.env.local` for local development. Never put database credentials or server secrets in a `VITE_` variable.
 - The auth flow still needs a real browser test after installing dependencies and starting the Vite dev server. Email delivery on the shared Neon sender is for development/testing only.
 
 ## Planned next stages
