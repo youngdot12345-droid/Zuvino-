@@ -110,7 +110,9 @@ form.addEventListener("submit", async (event) => {
     showMessage(error?.message || "Something went wrong. Please try again.", true);
   } finally {
     submitBtn.disabled = false;
-    if (!verificationPending) {
+    if (verificationPending) {
+      submitBtn.innerHTML = 'Verify email <span>→</span>';
+    } else {
       submitBtn.innerHTML = mode === "signup" ? 'Create account <span>→</span>' : 'Log in <span>→</span>';
     }
   }
