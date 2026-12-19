@@ -15,19 +15,19 @@ Zunivo is an Android-first social entertainment concept focused on short-form vi
 Open `index.html` in a browser, or serve this folder with any static web server.
 
 ## Database and authentication foundation
-- A Neon PostgreSQL project named `zunivo` is provisioned (PostgreSQL 16, main branch).
-- Neon Auth using Better Auth is enabled for the project.
-- Email/password sign-in is enabled and email verification is required.
-- Email verification is configured to use one-time codes (OTP).
-- The current shared Neon email sender is for development/testing; configure a verified production SMTP sender before public launch.
-- No production app origin has been allowlisted yet; add the final deployed app origin before connecting the frontend.
-- `database/schema.sql` defines the application tables, but that application schema has not yet been applied to the live database.
-- Do not expose database connection strings, server keys, or other secrets in frontend code or Git.
+- Neon PostgreSQL project `zunivo` is provisioned (PostgreSQL 16, main branch).
+- Neon Auth using Better Auth is enabled.
+- Email/password sign-in is enabled and email verification is required using one-time codes (OTP).
+- The application schema has been applied to the live database: profiles, videos, follows, likes, comments, saved videos, and content reports.
+- Row-level security (RLS) is enabled on all seven application tables. No client-facing policies have been added yet, so direct client access is intentionally blocked until authorization rules are designed and tested.
+- Use only a trusted server-side backend with protected credentials while policies and user-scoped access are being completed. Never put a database connection string or server key in browser code or Git.
+- The shared Neon email sender is for development/testing; configure a verified production SMTP sender before public launch.
+- The deployed app origin still needs to be added to Neon Auth's trusted origins before frontend integration.
 
 ## Planned next stages
-1. Apply the application schema and add row-level security policies.
-2. Add the final app origin to the authentication trusted-origin list.
-3. Connect the frontend to Neon Auth and the database through a secure server-side layer.
+1. Add and test user-scoped authorization policies or a secure server-side data access layer.
+2. Add the final deployed app origin to Neon Auth's trusted-origin list.
+3. Connect the frontend to Neon Auth and the database without exposing secrets.
 4. Build and test signup, login, email verification, and profile flows.
 5. Add video upload, playback, comments, follows, and messaging.
 6. Package the Android app and integrate Google AdMob using test ad units first.
