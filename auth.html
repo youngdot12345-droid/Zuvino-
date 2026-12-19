@@ -18,15 +18,14 @@
       <form id="authForm" novalidate>
         <label id="nameLabel">Full name<input id="name" name="name" autocomplete="name" placeholder="Enter your name" required></label>
         <label>Email address<input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-        <label id="usernameLabel">Username<input id="username" name="username" autocomplete="username" placeholder="Choose a username" required></label>
         <label>Password<input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></label>
         <button class="submit" type="submit" id="submitBtn">Create account <span>→</span></button>
         <p class="notice" id="notice" role="status" aria-live="polite">Demo screen only — account creation is not connected yet.</p>
       </form>
-      <p class="terms">By continuing, you agree to use Zunivo respectfully and follow its community rules.</p>
+      <p class="terms">Your username and profile details can be completed after account verification. Use an email address you can access.</p>
     </section>
     <a class="back" href="index.html">← Back to Discover</a>
   </main>
-  <script src="auth.js"></script>
+  <script type="module" src="auth.js"></script>
 </body>
 </html>
