@@ -12,7 +12,7 @@ Zunivo is an Android-first social entertainment concept focused on short-form vi
 - Explore, Create, Inbox, and Profile navigation placeholders
 
 ## Run locally
-Open `index.html` in a browser, or serve this folder with any static web server.
+Install Node.js, then run `npm install` and `npm run dev`. Open the local URL printed by Vite (normally `http://localhost:5173`). The authentication SDK requires the Vite build; opening `index.html` directly as a file will not work.
 
 ## Database and authentication foundation
 - Neon PostgreSQL project `zunivo` is provisioned (PostgreSQL 16, main branch).
@@ -24,11 +24,18 @@ Open `index.html` in a browser, or serve this folder with any static web server.
 - The shared Neon email sender is for development/testing; configure a verified production SMTP sender before public launch.
 - The deployed app origin still needs to be added to Neon Auth's trusted origins before frontend integration.
 
+## Authentication integration status
+- The frontend now uses the official `@neon/auth` client through a Vite build.
+- Sign-up, sign-in, and email verification-code submission are wired to the existing Neon Auth branch.
+- `http://localhost:5173` is allowlisted for local development only. The production app origin has not been supplied or allowlisted.
+- The browser contains only the public Neon Auth URL. No database connection string or server secret is included.
+- The auth flow still needs a real browser test after installing dependencies and starting the Vite dev server. Email delivery on the shared Neon sender is for development/testing only.
+
 ## Planned next stages
-1. Add and test user-scoped authorization policies or a secure server-side data access layer.
+1. Run the local build and test sign-up, email verification, sign-in, sign-out, and session restoration.
 2. Add the final deployed app origin to Neon Auth's trusted-origin list.
-3. Connect the frontend to Neon Auth and the database without exposing secrets.
-4. Build and test signup, login, email verification, and profile flows.
+3. Add user-scoped authorization policies or a secure server-side data access layer before exposing application data.
+4. Build and test profile creation and the remaining social features.
 5. Add video upload, playback, comments, follows, and messaging.
 6. Package the Android app and integrate Google AdMob using test ad units first.
 7. Complete privacy, consent, and store-readiness checks before release.
