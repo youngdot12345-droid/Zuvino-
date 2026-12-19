@@ -10,3 +10,5 @@ let saved=false;document.getElementById("saveBtn").addEventListener("click",even
 document.getElementById("createBtn").addEventListener("click",()=>notify("Creator tools are coming in a future build."));
 document.getElementById("profileBtn").addEventListener("click",()=>notify("Profile setup is coming in a future build."));
 document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(item=>item.classList.remove("selected"));button.classList.add("selected");if(button.dataset.page!=="Home")notify(button.dataset.page+" section is coming soon.")}));
+document.querySelector(".avatar")?.addEventListener("click",()=>{location.href="auth.html"});
+document.getElementById("profileBtn")?.addEventListener("click",()=>{location.href="auth.html"});
