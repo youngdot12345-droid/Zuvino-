@@ -37,6 +37,8 @@ function setMode(next) {
     : "Log in to continue to Zunivo.";
   nameLabel.hidden = !signup;
   document.getElementById("name").required = signup;
+  password.closest("label").hidden = false;
+  password.required = true;
   password.autocomplete = signup ? "new-password" : "current-password";
   password.minLength = signup ? 8 : 1;
   submitBtn.innerHTML = signup ? 'Create account <span>→</span>' : 'Log in <span>→</span>';
@@ -45,6 +47,10 @@ function setMode(next) {
 
 function showVerificationStep() {
   verificationPending = true;
+  nameLabel.hidden = true;
+  document.getElementById("name").required = false;
+  password.closest("label").hidden = true;
+  password.required = false;
   const label = document.createElement("label");
   label.id = "otpLabel";
   label.textContent = "Email verification code";
