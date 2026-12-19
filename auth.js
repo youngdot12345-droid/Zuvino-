@@ -45,6 +45,31 @@ function setMode(next) {
   showMessage("Secure account access is connected to Zunivo.");
 }
 
+async function ensureProfile(displayName = "") {
+  const tokenResult = await authClient.token();
+  if (tokenResult?.error) {
+    throw new Error(tokenResult.error.message || "Could not verify your signed-in session.");
+  }
+  const accessToken = tokenResult?.data?.token;
+  if (!accessToken) {
+    throw new Error("Your session is not ready yet. Please log in again.");
+  }
+
+  const response = await fetch("/api/profile", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${accessToken}`
+    },
+    body: JSON.stringify({ displayName })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.error || "Your account profile could not be saved. Please try again.");
+  }
+  return result.profile;
+}
+
 function showVerificationStep() {
   verificationPending = true;
   nameLabel.hidden = true;
@@ -89,7 +114,8 @@ form.addEventListener("submit", async (event) => {
       const otp = document.getElementById("otp").value.trim();
       const result = await authClient.emailOtp.verifyEmail({ email, otp });
       if (result.error) throw new Error(result.error.message || "Email verification failed.");
-      showMessage("Email verified. Your Zunivo account is ready.");
+      showMessage("Email verified. Saving your Zunivo profile…");
+      await ensureProfile(document.getElementById("name").value.trim());
       window.location.href = "index.html";
       return;
     }
@@ -110,7 +136,8 @@ form.addEventListener("submit", async (event) => {
       password: password.value
     });
     if (result.error) throw new Error(result.error.message || "Could not sign in.");
-    showMessage("Signed in successfully. Opening Zunivo…");
+    showMessage("Signed in successfully. Checking your Zunivo profile…");
+    await ensureProfile();
     window.location.href = "index.html";
   } catch (error) {
     showMessage(error?.message || "Something went wrong. Please try again.", true);
