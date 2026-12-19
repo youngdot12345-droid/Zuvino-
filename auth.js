@@ -1,6 +1,9 @@
 import { createAuthClient } from "@neon/auth";
 
-const NEON_AUTH_URL = "https://ep-patient-bread-bjtjr8tl.neonauth.c-3.eu-west-2.aws.neon.tech/zunivo/auth";
+const NEON_AUTH_URL = import.meta.env.VITE_NEON_AUTH_URL;
+if (!NEON_AUTH_URL) {
+  throw new Error("Missing VITE_NEON_AUTH_URL. Copy .env.example to .env.local and configure the Neon Auth URL.");
+}
 const authClient = createAuthClient(NEON_AUTH_URL);
 
 const signupTab = document.getElementById("signupTab");
