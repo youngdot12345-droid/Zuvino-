@@ -78,5 +78,4 @@ export default async function handler(request, response) {
       error: "Your email is verified, but we couldn't save your Zunivo profile. Please try again."
     });
   }
-  }
 }
