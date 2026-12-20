@@ -113,7 +113,7 @@ export default async function handler(request, response) {
           (SELECT count(*)::int FROM public.follows f WHERE f.follower_id = p.id) AS following,
           (SELECT count(*)::int FROM public.posts po WHERE po.author_id = p.id) AS posts,
           EXISTS (SELECT 1 FROM public.follows mine JOIN public.profiles me ON me.id = mine.follower_id
-            WHERE mine.followed_id = p.id AND me.auth_subject = ${(await getUser(request)).id}) AS followed_by_me
+            WHERE mine.followed_id = p.id AND mine.follower_id = ${user.id}) AS followed_by_me
         FROM public.profiles p WHERE lower(p.username) = lower(${username}) LIMIT 1
       `;
       if (!rows.length) return response.status(404).json({ error: "Creator profile not found." });
