@@ -1,3 +1,29 @@
+import { createAuthClient } from "@neon/auth";
+
+const authClient = createAuthClient(import.meta.env.VITE_NEON_AUTH_URL);
+async function getAccessToken() {
+  const result = await authClient.token();
+  if (result?.error) throw new Error(result.error.message || "Please sign in again.");
+  const token = result?.data?.token;
+  if (!token) throw new Error("Please sign in to use this feature.");
+  return token;
+}
+async function socialRequest(method = "GET", payload) {
+  const headers = {};
+  if (method === "POST") {
+    headers["Content-Type"] = "application/json";
+    headers.Authorization = `Bearer ${await getAccessToken()}`;
+  } else {
+    try { headers.Authorization = `Bearer ${await getAccessToken()}`; } catch {}
+  }
+  const response = await fetch("/api/social", {
+    method, headers, ...(payload ? { body: JSON.stringify(payload) } : {})
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Could not connect to Zunivo. Please try again.");
+  return result;
+}
+
 const toast = document.getElementById("toast");
 let toastTimer;
 function notify(message) {
@@ -152,6 +178,110 @@ saveBtn.addEventListener("click", () => {
   notify(saved ? "Saved to your collection" : "Removed from saved items");
 });
 
+function renderDatabasePost(post) {
+  const article = document.createElement("article");
+  article.className = "video-card zunivo-db-post";
+  article.style.cssText = "margin:18px 0;padding:18px;border:1px solid #303649;border-radius:16px;background:#121725;color:#f7f8fc;";
+  const top = document.createElement("div");
+  top.style.cssText = "display:flex;justify-content:space-between;gap:12px;align-items:center;";
+  const author = document.createElement("strong");
+  author.textContent = post.display_name || ("@" + post.username);
+  const date = document.createElement("small");
+  date.textContent = new Date(post.created_at).toLocaleString();
+  date.style.color = "#aeb4c5";
+  top.append(author, date);
+  const body = document.createElement("p");
+  body.textContent = post.body;
+  body.style.cssText = "white-space:pre-wrap;line-height:1.6;color:#e1e4ef;margin:16px 0;";
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:flex;gap:16px;align-items:center;flex-wrap:wrap;";
+  const like = document.createElement("button");
+  let liked = Boolean(post.liked_by_me);
+  let count = Number(post.like_count || 0);
+  const drawLike = () => { like.textContent = (liked ? "♥ " : "♡ ") + count + " Likes"; };
+  drawLike();
+  like.addEventListener("click", async () => {
+    like.disabled = true;
+    try {
+      const result = await socialRequest("POST", { action: "toggle_like", postId: post.id, liked: !liked });
+      liked = result.liked;
+      count = result.like_count;
+      drawLike();
+    } catch (error) { notify(error.message); }
+    finally { like.disabled = false; }
+  });
+  const comments = document.createElement("button");
+  comments.textContent = "Comments (" + Number(post.comment_count || 0) + ")";
+  comments.addEventListener("click", async () => {
+    try {
+      const result = await socialRequest("POST", { action: "list_comments", postId: post.id });
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "display:grid;gap:10px;";
+      const list = document.createElement("div");
+      list.style.cssText = "display:grid;gap:9px;";
+      const render = () => {
+        list.replaceChildren();
+        if (!result.comments.length) {
+          const empty = document.createElement("p");
+          empty.textContent = "No comments yet.";
+          list.append(empty);
+        }
+        result.comments.forEach(item => {
+          const line = document.createElement("p");
+          line.textContent = (item.display_name || item.username) + ": " + item.body;
+          line.style.cssText = "margin:0;padding:10px;background:#0c101a;border-radius:9px;";
+          list.append(line);
+        });
+      };
+      render();
+      const form = document.createElement("form");
+      form.style.cssText = "display:flex;gap:8px;";
+      const input = document.createElement("input");
+      input.required = true; input.maxLength = 1000; input.placeholder = "Write a comment";
+      input.style.cssText = "flex:1;min-width:0;padding:11px;border-radius:9px;border:1px solid #303649;background:#0c101a;color:white;";
+      const send = document.createElement("button");
+      send.type = "submit"; send.textContent = "Post";
+      form.append(input, send);
+      wrap.append(list, form);
+      const { panel } = openPanel("Comments", wrap);
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        send.disabled = true;
+        try {
+          const added = await socialRequest("POST", { action: "add_comment", postId: post.id, body: input.value });
+          result.comments.push(added.comment);
+          render();
+          input.value = "";
+          comments.textContent = "Comments (" + result.comments.length + ")";
+        } catch (error) { notify(error.message); }
+        finally { send.disabled = false; }
+      });
+    } catch (error) { notify(error.message); }
+  });
+  actions.append(like, comments);
+  article.append(top, body, actions);
+  return article;
+}
+
+async function loadDatabasePosts() {
+  try {
+    const result = await socialRequest("GET");
+    const existing = document.getElementById("zunivo-db-posts");
+    existing?.remove();
+    const section = document.createElement("section");
+    section.id = "zunivo-db-posts";
+    section.setAttribute("aria-label", "Community posts");
+    result.posts.slice().reverse().forEach(post => section.prepend(renderDatabasePost(post)));
+    const heading = document.createElement("p");
+    heading.className = "eyebrow";
+    heading.textContent = "COMMUNITY POSTS";
+    section.prepend(heading);
+    document.querySelector(".feed-column")?.append(section);
+  } catch (error) {
+    notify("Community posts could not load. " + error.message);
+  }
+}
+
 function openCreateComposer() {
   const form = document.createElement("form");
   const label = document.createElement("label");
@@ -170,24 +300,24 @@ function openCreateComposer() {
   label.append(input);
   form.append(label, publish);
   const { overlay, panel } = openPanel("Create a post", form);
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
     const value = input.value.trim();
     if (!value) return;
-    const post = document.createElement("article");
-    post.style.cssText = "margin-top:16px;padding:16px;border:1px solid #514078;border-radius:14px;background:#17172a;";
-    const author = document.createElement("strong");
-    author.textContent = "Your new post";
-    const text = document.createElement("p");
-    text.textContent = value;
-    text.style.cssText = "white-space:pre-wrap;line-height:1.5;color:#d9dbea;";
-    post.append(author, text);
-    document.querySelector(".feed-column").prepend(post);
-    const posts = JSON.parse(localStorage.getItem("zunivo-local-posts") || "[]");
-    posts.unshift(value);
-    localStorage.setItem("zunivo-local-posts", JSON.stringify(posts.slice(0, 20)));
-    overlay.remove();
-    notify("Your post was added on this device");
+    publish.disabled = true;
+    publish.textContent = "Publishing…";
+    try {
+      const result = await socialRequest("POST", { action: "create_post", body: value });
+      const section = document.getElementById("zunivo-db-posts");
+      if (section) section.insertBefore(renderDatabasePost(result.post), section.children[1] || null);
+      else loadDatabasePosts();
+      overlay.remove();
+      notify("Your post is now saved to your Zunivo account.");
+    } catch (error) {
+      notify(error.message);
+      publish.disabled = false;
+      publish.textContent = "Publish post";
+    }
   });
 }
 
@@ -257,3 +387,6 @@ savedPosts.slice().reverse().forEach(value => {
   post.append(author, text);
   document.querySelector(".feed-column").prepend(post);
 });
+
+// Load posts saved in the shared Zunivo database.
+loadDatabasePosts();
