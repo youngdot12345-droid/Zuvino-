@@ -193,10 +193,25 @@ form.addEventListener("submit", async (event) => {
       email,
       password: password.value
     });
-    if (result.error) throw new Error(result.error.message || "Could not sign in.");
-    showMessage("Signed in successfully. Checking your Zunivo profile…");
-    await ensureProfile();
-    window.location.href = "index.html";
+    if (result?.error) throw new Error(result.error.message || "Could not sign in.");
+
+    showMessage("Sign-in successful. Restoring your Zunivo session…");
+    // Confirm Neon Auth has persisted the session before leaving the login page.
+    let signedInUser = result?.data?.user || null;
+    for (let attempt = 0; attempt < 10 && !signedInUser; attempt += 1) {
+      const sessionResult = await authClient.getSession();
+      if (sessionResult?.error) throw new Error(sessionResult.error.message || "Your session could not be restored.");
+      signedInUser = sessionResult?.data?.user || null;
+      if (!signedInUser) await new Promise(resolve => setTimeout(resolve, 400));
+    }
+    if (!signedInUser) {
+      throw new Error("Your password was accepted, but your sign-in session was not saved. Please try again.");
+    }
+
+    showMessage("Loading your Zunivo profile…");
+    await ensureProfile(signedInUser.name || "");
+    showMessage("Welcome back. Opening Zunivo…");
+    window.location.replace("/");
   } catch (error) {
     showMessage(error?.message || "Something went wrong. Please try again.", true);
   } finally {
