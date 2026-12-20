@@ -419,6 +419,36 @@ savedPosts.slice().reverse().forEach(value => {
 loadDatabasePosts();
 
 
+// Show a real sign-out action when a valid session exists.
+const accountAction = document.getElementById("accountAction");
+async function refreshAccountAction() {
+  if (!accountAction) return;
+  try {
+    const session = await authClient.getSession();
+    const user = session?.data?.user || session?.data?.session?.user;
+    if (!user) return;
+    accountAction.textContent = "Log out";
+    accountAction.href = "#logout";
+    accountAction.onclick = async event => {
+      event.preventDefault();
+      accountAction.textContent = "Logging out…";
+      accountAction.style.pointerEvents = "none";
+      try {
+        const result = await authClient.signOut();
+        if (result?.error) throw new Error(result.error.message || "Sign out failed.");
+        window.location.replace("auth.html");
+      } catch (error) {
+        notify(error?.message || "Could not log out. Please try again.");
+        accountAction.textContent = "Log out";
+        accountAction.style.pointerEvents = "";
+      }
+    };
+  } catch (error) {
+    console.warn("Could not check the current Zunivo session.", error);
+  }
+}
+refreshAccountAction();
+
 // Start native Android advertising only inside the packaged Android app.
 // The module uses Google's test banner unit until the production build is explicitly configured.
 import("./admob.js").then(({ startAdMob }) => startAdMob()).catch(error => {
