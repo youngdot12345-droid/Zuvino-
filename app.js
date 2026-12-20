@@ -91,18 +91,45 @@ likeBtn.addEventListener("click", () => {
   notify(liked ? "You liked this post" : "Like removed");
 });
 
-let following = localStorage.getItem("zunivo-following") === "true";
+let following = false;
 const followBtn = document.getElementById("followBtn");
+const featuredCreator = "zunivo_daily";
 function renderFollow() {
   followBtn.textContent = following ? "✓ Following" : "＋ Follow";
 }
 renderFollow();
-followBtn.addEventListener("click", () => {
-  following = !following;
-  localStorage.setItem("zunivo-following", String(following));
-  renderFollow();
-  notify(following ? "Following @zunivo_daily" : "Unfollowed @zunivo_daily");
+async function loadFeaturedCreatorFollowState() {
+  try {
+    const result = await socialRequest("POST", { action: "profile_stats", username: featuredCreator });
+    following = Boolean(result.profile.followed_by_me);
+    renderFollow();
+    const count = document.getElementById("followerCount");
+    if (count) count.textContent = Number(result.profile.followers).toLocaleString();
+  } catch (error) {
+    // The sample creator may not have registered yet; don't invent a local follow.
+    followBtn.title = error.message;
+  }
+}
+followBtn.addEventListener("click", async () => {
+  followBtn.disabled = true;
+  try {
+    const result = await socialRequest("POST", {
+      action: "toggle_follow",
+      username: featuredCreator,
+      following: !following
+    });
+    following = result.following;
+    renderFollow();
+    const count = document.getElementById("followerCount");
+    if (count) count.textContent = Number(result.followers).toLocaleString();
+    notify(following ? "Following @" + featuredCreator : "Unfollowed @" + featuredCreator);
+  } catch (error) {
+    notify(error.message);
+  } finally {
+    followBtn.disabled = false;
+  }
 });
+loadFeaturedCreatorFollowState();
 
 const comments = JSON.parse(localStorage.getItem("zunivo-comments") || "[]");
 document.getElementById("commentBtn").addEventListener("click", () => {
