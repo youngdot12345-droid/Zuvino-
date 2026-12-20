@@ -237,6 +237,9 @@ function renderDatabasePost(post) {
     } catch (error) { notify(error.message); }
     finally { like.disabled = false; }
   });
+  const views = document.createElement("span");
+  views.textContent = "◉ " + Number(post.view_count || 0).toLocaleString() + " views";
+  views.style.cssText = "font-size:11px;color:#aeb4c5;";
   const comments = document.createElement("button");
   comments.textContent = "Comments (" + Number(post.comment_count || 0) + ")";
   comments.addEventListener("click", async () => {
@@ -285,7 +288,7 @@ function renderDatabasePost(post) {
       });
     } catch (error) { notify(error.message); }
   });
-  actions.append(like, comments);
+  actions.append(like, comments, views);
   article.append(top, body, actions);
   // A view is counted once per signed-in viewer and post in the database.
   socialRequest("POST", { action: "record_post_view", postId: post.id }).catch(() => {});
