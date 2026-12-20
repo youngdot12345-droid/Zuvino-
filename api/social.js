@@ -31,6 +31,7 @@ export default async function handler(request, response) {
           pr.username, pr.display_name, pr.avatar_url,
           (SELECT count(*)::int FROM public.post_likes l WHERE l.post_id = p.id) AS like_count,
           (SELECT count(*)::int FROM public.post_comments c WHERE c.post_id = p.id) AS comment_count,
+          (SELECT count(*)::int FROM public.post_views v WHERE v.post_id = p.id) AS view_count,
           CASE WHEN ${user?.id || null}::uuid IS NULL THEN false
             ELSE EXISTS (SELECT 1 FROM public.post_likes mine WHERE mine.post_id = p.id AND mine.user_id = ${user?.id || null}::uuid)
           END AS liked_by_me
