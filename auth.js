@@ -59,9 +59,26 @@ async function ensureProfile(displayName = "", suppliedToken = null) {
   let lastTokenError = null;
   for (let attempt = 0; !accessToken && attempt < 12; attempt += 1) {
     try {
-      const tokenResult = await authClient.token();
-      if (tokenResult?.error) lastTokenError = tokenResult.error;
-      accessToken = tokenResult?.data?.token || null;
+      // Neon Auth SDK versions expose the signed JWT through token() or
+      // getJWTToken(); the Better Auth session also contains a session token.
+      if (typeof authClient.getJWTToken === "function") {
+        const jwtResult = await authClient.getJWTToken();
+        accessToken = typeof jwtResult === "string"
+          ? jwtResult
+          : jwtResult?.data?.token || jwtResult?.token || null;
+      }
+      if (!accessToken && typeof authClient.token === "function") {
+        const tokenResult = await authClient.token();
+        if (tokenResult?.error) lastTokenError = tokenResult.error;
+        accessToken = typeof tokenResult === "string"
+          ? tokenResult
+          : tokenResult?.data?.token || tokenResult?.token || null;
+      }
+      if (!accessToken) {
+        const sessionResult = await authClient.getSession();
+        const sessionData = sessionResult?.data;
+        accessToken = sessionData?.session?.token || sessionData?.token || null;
+      }
       if (accessToken) break;
     } catch (error) {
       lastTokenError = error;
@@ -77,6 +94,7 @@ async function ensureProfile(displayName = "", suppliedToken = null) {
     try {
       const response = await fetch("/api/profile", {
         method: "POST",
+        credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${accessToken}`
@@ -177,18 +195,24 @@ function showResetCodeStep() {
   document.getElementById("otpLabel")?.remove();
   const label = document.createElement("label");
   label.id = "otpLabel";
-  label.textContent = "Password reset code";
+  label.textContent = "1. Enter the password reset code from your email";
   const input = document.createElement("input");
   input.id = "otp";
+  input.name = "resetCode";
+  input.type = "text";
   input.inputMode = "numeric";
   input.autocomplete = "one-time-code";
   input.maxLength = 8;
-  input.placeholder = "Enter the code sent to your email";
+  input.pattern = "[0-9]{6,8}";
+  input.placeholder = "Paste your 6–8 digit code here";
   input.required = true;
   label.append(input);
+  const passwordLabel = password.closest("label");
+  passwordLabel.firstChild.textContent = "2. Choose your new password";
+  password.placeholder = "Create a new password (at least 8 characters)";
   submitBtn.before(label);
-  submitBtn.innerHTML = 'Reset password <span>→</span>';
-  showMessage("A password reset code was requested. Check your inbox and spam folder.");
+  submitBtn.innerHTML = 'Save new password <span>→</span>';
+  showMessage("Your reset email was sent. Paste its code above, enter a new password below, then tap Save new password.");
 }
 
 forgotPasswordBtn.addEventListener("click", async () => {
@@ -227,13 +251,13 @@ form.addEventListener("submit", async (event) => {
       const newPassword = password.value;
       if (!otp) throw new Error("Enter the password reset code.");
       if (newPassword.length < 8) throw new Error("Your new password must be at least 8 characters.");
-      const checked = await authClient.emailOtp.checkVerificationOtp({ email, otp, type: "forget-password" });
-      if (checked?.error) throw new Error(checked.error.message || "The reset code could not be verified.");
+      // resetPassword validates the OTP and updates the password in one call.
       const reset = await authClient.emailOtp.resetPassword({ email, otp, password: newPassword });
       if (reset?.error) throw new Error(reset.error.message || "Your password could not be reset.");
       passwordResetPending = false;
       document.getElementById("otpLabel")?.remove();
       password.value = "";
+      password.placeholder = "Enter your password";
       setMode("login");
       showMessage("Password updated successfully. Log in with your new password.");
       return;
