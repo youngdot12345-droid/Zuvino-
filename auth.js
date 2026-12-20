@@ -16,7 +16,10 @@ const submitBtn = document.getElementById("submitBtn");
 const notice = document.getElementById("notice");
 const form = document.getElementById("authForm");
 const emailInput = document.getElementById("email");
+const togglePasswordBtn = document.getElementById("togglePassword");
+const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
 let mode = "signup";
+let passwordResetPending = false;
 let verificationPending = false;
 let emailVerified = false;
 
@@ -44,16 +47,17 @@ function setMode(next) {
   password.required = true;
   password.autocomplete = signup ? "new-password" : "current-password";
   password.minLength = signup ? 8 : 1;
+  forgotPasswordBtn.hidden = signup;
   submitBtn.innerHTML = signup ? 'Create account <span>→</span>' : 'Log in <span>→</span>';
   showMessage("Secure account access is connected to Zunivo.");
 }
 
-async function ensureProfile(displayName = "") {
+async function ensureProfile(displayName = "", suppliedToken = null) {
   // Neon Auth may finish OTP verification just before its session token is
   // available to the browser. Wait briefly instead of failing profile creation.
-  let accessToken = null;
+  let accessToken = suppliedToken;
   let lastTokenError = null;
-  for (let attempt = 0; attempt < 12; attempt += 1) {
+  for (let attempt = 0; !accessToken && attempt < 12; attempt += 1) {
     try {
       const tokenResult = await authClient.token();
       if (tokenResult?.error) lastTokenError = tokenResult.error;
@@ -145,8 +149,67 @@ function showVerificationStep() {
   });
 }
 
-signupTab.addEventListener("click", () => setMode("signup"));
-loginTab.addEventListener("click", () => setMode("login"));
+
+signupTab.addEventListener("click", () => { passwordResetPending = false; setMode("signup"); });
+loginTab.addEventListener("click", () => { passwordResetPending = false; setMode("login"); });
+
+togglePasswordBtn.addEventListener("click", () => {
+  const showing = password.type === "text";
+  password.type = showing ? "password" : "text";
+  togglePasswordBtn.textContent = showing ? "Show" : "Hide";
+  togglePasswordBtn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+  togglePasswordBtn.setAttribute("aria-pressed", String(!showing));
+});
+
+function showResetCodeStep() {
+  passwordResetPending = true;
+  mode = "reset";
+  heading.textContent = "Reset your password";
+  subheading.textContent = "Enter the code sent to your email and choose a new password.";
+  nameLabel.hidden = true;
+  document.getElementById("name").required = false;
+  password.closest("label").hidden = false;
+  password.required = true;
+  password.minLength = 8;
+  password.autocomplete = "new-password";
+  password.placeholder = "Enter a new password (8+ characters)";
+  forgotPasswordBtn.hidden = true;
+  document.getElementById("otpLabel")?.remove();
+  const label = document.createElement("label");
+  label.id = "otpLabel";
+  label.textContent = "Password reset code";
+  const input = document.createElement("input");
+  input.id = "otp";
+  input.inputMode = "numeric";
+  input.autocomplete = "one-time-code";
+  input.maxLength = 8;
+  input.placeholder = "Enter the code sent to your email";
+  input.required = true;
+  label.append(input);
+  submitBtn.before(label);
+  submitBtn.innerHTML = 'Reset password <span>→</span>';
+  showMessage("A password reset code was requested. Check your inbox and spam folder.");
+}
+
+forgotPasswordBtn.addEventListener("click", async () => {
+  const email = emailInput.value.trim();
+  if (!email || !emailInput.checkValidity()) {
+    showMessage("Enter your valid email address first.", true);
+    emailInput.focus();
+    return;
+  }
+  forgotPasswordBtn.disabled = true;
+  try {
+    const result = await authClient.forgetPassword.emailOtp({ email });
+    if (result?.error) throw new Error(result.error.message || "Could not send the reset code.");
+    showResetCodeStep();
+  } catch (error) {
+    showMessage(error?.message || "Could not send the reset code. Please try again.", true);
+  } finally {
+    forgotPasswordBtn.disabled = false;
+  }
+});
+
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -158,6 +221,23 @@ form.addEventListener("submit", async (event) => {
 
   try {
     const email = emailInput.value.trim();
+
+    if (passwordResetPending) {
+      const otp = document.getElementById("otp")?.value.trim();
+      const newPassword = password.value;
+      if (!otp) throw new Error("Enter the password reset code.");
+      if (newPassword.length < 8) throw new Error("Your new password must be at least 8 characters.");
+      const checked = await authClient.emailOtp.checkVerificationOtp({ email, otp, type: "forget-password" });
+      if (checked?.error) throw new Error(checked.error.message || "The reset code could not be verified.");
+      const reset = await authClient.emailOtp.resetPassword({ email, otp, password: newPassword });
+      if (reset?.error) throw new Error(reset.error.message || "Your password could not be reset.");
+      passwordResetPending = false;
+      document.getElementById("otpLabel")?.remove();
+      password.value = "";
+      setMode("login");
+      showMessage("Password updated successfully. Log in with your new password.");
+      return;
+    }
 
     if (verificationPending) {
       if (!emailVerified) {
@@ -206,12 +286,18 @@ form.addEventListener("submit", async (event) => {
     if (!signedInUser) {
       throw new Error("Your password was accepted, but Zunivo could not confirm the sign-in session. Please try again.");
     }
+    const sessionToken = sessionData?.session?.token || sessionData?.token || null;
+    showMessage("Saving your account profile…");
+    await ensureProfile(signedInUser.name || "", sessionToken);
+    showMessage("Your account is saved. Opening Zunivo…");
     window.location.replace("/");
   } catch (error) {
     showMessage(error?.message || "Something went wrong. Please try again.", true);
   } finally {
     submitBtn.disabled = false;
-    if (verificationPending) {
+    if (passwordResetPending) {
+      submitBtn.innerHTML = 'Reset password <span>→</span>';
+    } else if (verificationPending) {
       submitBtn.innerHTML = 'Verify email <span>→</span>';
     } else {
       submitBtn.innerHTML = mode === "signup" ? 'Create account <span>→</span>' : 'Log in <span>→</span>';
