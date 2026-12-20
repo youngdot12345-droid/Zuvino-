@@ -417,3 +417,10 @@ savedPosts.slice().reverse().forEach(value => {
 
 // Load posts saved in the shared Zunivo database.
 loadDatabasePosts();
+
+
+// Start native Android advertising only inside the packaged Android app.
+// The module uses Google's test banner unit until the production build is explicitly configured.
+import("./admob.js").then(({ startAdMob }) => startAdMob()).catch(error => {
+  console.warn("Zunivo ads are not available in this environment.", error);
+});
