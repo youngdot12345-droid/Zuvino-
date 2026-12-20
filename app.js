@@ -428,7 +428,47 @@ async function openOwnProfile() {
   }
 }
 document.getElementById("profileBtn").addEventListener("click", openOwnProfile);
-document.querySelector(".avatar")?.addEventListener("click", openOwnProfile);
+const profileAvatar = document.querySelector(".avatar");
+profileAvatar?.addEventListener("click", openOwnProfile);
+
+function initialsFromName(value) {
+  const parts = String(value || "").trim().split(/\\s+/).filter(Boolean);
+  if (!parts.length) return "U";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+async function updateProfileAvatar() {
+  if (!profileAvatar) return;
+  try {
+    const session = await authClient.getSession();
+    const user = session?.data?.user || session?.data?.session?.user;
+    if (!user) {
+      profileAvatar.textContent = "U";
+      profileAvatar.setAttribute("aria-label", "Your profile");
+      return;
+    }
+    let displayName = user.name || user.displayName || "";
+    try {
+      const profileSession = await socialRequest("GET");
+      if (profileSession.user?.username) {
+        const profile = await socialRequest("POST", {
+          action: "profile_stats",
+          username: profileSession.user.username
+        });
+        displayName = profile.profile?.display_name || displayName || profileSession.user.username;
+      }
+    } catch {
+      // Use the authenticated account name if profile details are unavailable.
+    }
+    profileAvatar.textContent = initialsFromName(displayName || user.email?.split("@")[0] || "U");
+    profileAvatar.setAttribute("aria-label", "Your profile");
+    profileAvatar.title = displayName || "Your profile";
+  } catch {
+    profileAvatar.textContent = "U";
+  }
+}
+updateProfileAvatar();
 
 document.querySelector(".icon-button")?.addEventListener("click", () => {
   const form = document.createElement("form");
