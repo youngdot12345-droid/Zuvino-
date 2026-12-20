@@ -19,7 +19,8 @@
       <form id="authForm" novalidate>
         <label id="nameLabel">Full name<input id="name" name="name" autocomplete="name" placeholder="Enter your name" required></label>
         <label>Email address<input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-        <label>Password<input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></label>
+        <label>Password<div class="password-row"><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" id="togglePassword" aria-label="Show password" aria-pressed="false">Show</button></div></label>
+        <button type="button" id="forgotPasswordBtn" class="text-action" hidden>Forgot password?</button>
         <button class="submit" type="submit" id="submitBtn">Create account <span>→</span></button>
         <p class="notice" id="notice" role="status" aria-live="polite">Sign up or log in securely with Zunivo authentication.</p>
       </form>
