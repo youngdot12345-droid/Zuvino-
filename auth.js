@@ -28,6 +28,7 @@ function setMode(next) {
   mode = next;
   verificationPending = false;
   document.getElementById("otpLabel")?.remove();
+  document.getElementById("resendOtpBtn")?.remove();
   const signup = mode === "signup";
   signupTab.classList.toggle("active", signup);
   loginTab.classList.toggle("active", !signup);
@@ -94,6 +95,30 @@ function showVerificationStep() {
   submitBtn.innerHTML = 'Verify email <span>→</span>';
   showMessage("A verification code has been requested. Check your inbox and spam folder.");
   input.focus();
+
+  const resendButton = document.createElement("button");
+  resendButton.type = "button";
+  resendButton.id = "resendOtpBtn";
+  resendButton.textContent = "Resend verification code";
+  resendButton.style.cssText = "display:block;margin:12px auto 0;background:transparent;border:0;color:#b9a2ff;text-decoration:underline;cursor:pointer;font:inherit;";
+  submitBtn.after(resendButton);
+  resendButton.addEventListener("click", async () => {
+    resendButton.disabled = true;
+    resendButton.textContent = "Requesting a new code…";
+    try {
+      const result = await authClient.sendVerificationEmail({
+        email: emailInput.value.trim(),
+        callbackURL: window.location.origin + "/"
+      });
+      if (result?.error) throw new Error(result.error.message || "Could not resend the code.");
+      showMessage("A new verification code was requested. Check Inbox and Spam.");
+    } catch (error) {
+      showMessage(error?.message || "Could not resend the code. Please wait and try again.", true);
+    } finally {
+      resendButton.disabled = false;
+      resendButton.textContent = "Resend verification code";
+    }
+  });
 }
 
 signupTab.addEventListener("click", () => setMode("signup"));
