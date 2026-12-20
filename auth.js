@@ -18,6 +18,7 @@ const form = document.getElementById("authForm");
 const emailInput = document.getElementById("email");
 let mode = "signup";
 let verificationPending = false;
+let emailVerified = false;
 
 function showMessage(message, isError = false) {
   notice.textContent = message;
@@ -27,6 +28,7 @@ function showMessage(message, isError = false) {
 function setMode(next) {
   mode = next;
   verificationPending = false;
+  emailVerified = false;
   document.getElementById("otpLabel")?.remove();
   document.getElementById("resendOtpBtn")?.remove();
   const signup = mode === "signup";
@@ -47,28 +49,50 @@ function setMode(next) {
 }
 
 async function ensureProfile(displayName = "") {
-  const tokenResult = await authClient.token();
-  if (tokenResult?.error) {
-    throw new Error(tokenResult.error.message || "Could not verify your signed-in session.");
+  // Neon Auth may finish OTP verification just before its session token is
+  // available to the browser. Wait briefly instead of failing profile creation.
+  let accessToken = null;
+  let lastTokenError = null;
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    try {
+      const tokenResult = await authClient.token();
+      if (tokenResult?.error) lastTokenError = tokenResult.error;
+      accessToken = tokenResult?.data?.token || null;
+      if (accessToken) break;
+    } catch (error) {
+      lastTokenError = error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 500));
   }
-  const accessToken = tokenResult?.data?.token;
   if (!accessToken) {
-    throw new Error("Your session is not ready yet. Please log in again.");
+    throw new Error(lastTokenError?.message || "Your email is verified, but your sign-in session is still starting. Please try saving your profile again.");
   }
 
-  const response = await fetch("/api/profile", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${accessToken}`
-    },
-    body: JSON.stringify({ displayName })
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(result.error || "Your account profile could not be saved. Please try again.");
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch("/api/profile", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({ displayName })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(result.error || "Your account profile could not be saved. Please try again.");
+        error.status = response.status;
+        throw error;
+      }
+      return result.profile;
+    } catch (error) {
+      lastError = error;
+      if (error.status && error.status < 500) throw error;
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+    }
   }
-  return result.profile;
+  throw lastError || new Error("Your account profile could not be saved. Please try again.");
 }
 
 function showVerificationStep() {
@@ -136,9 +160,18 @@ form.addEventListener("submit", async (event) => {
     const email = emailInput.value.trim();
 
     if (verificationPending) {
-      const otp = document.getElementById("otp").value.trim();
-      const result = await authClient.emailOtp.verifyEmail({ email, otp });
-      if (result.error) throw new Error(result.error.message || "Email verification failed.");
+      if (!emailVerified) {
+        const otp = document.getElementById("otp").value.trim();
+        const result = await authClient.emailOtp.verifyEmail({ email, otp });
+        if (result.error) throw new Error(result.error.message || "Email verification failed.");
+        emailVerified = true;
+        const otpInput = document.getElementById("otp");
+        if (otpInput) {
+          otpInput.required = false;
+          otpInput.disabled = true;
+          otpInput.closest("label").hidden = true;
+        }
+      }
       showMessage("Email verified. Saving your Zunivo profile…");
       await ensureProfile(document.getElementById("name").value.trim());
       window.location.href = "index.html";
