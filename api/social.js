@@ -86,6 +86,40 @@ export default async function handler(request, response) {
       return response.status(201).json({ ok: true, comment: { ...rows[0], username: user.username, display_name: user.display_name } });
     }
 
+    if (action === "toggle_follow") {
+      const username = typeof request.body?.username === "string" ? request.body.username.trim() : "";
+      if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) return response.status(400).json({ error: "Enter a valid creator username." });
+      const targets = await sql`SELECT id, username FROM public.profiles WHERE lower(username) = lower(${username}) LIMIT 1`;
+      if (!targets.length) return response.status(404).json({ error: "That creator profile is not available yet." });
+      const target = targets[0];
+      if (target.id === user.id) return response.status(400).json({ error: "You cannot follow your own account." });
+      const shouldFollow = request.body?.following === true;
+      if (shouldFollow) await sql`INSERT INTO public.follows (follower_id, followed_id) VALUES (${user.id}, ${target.id}) ON CONFLICT DO NOTHING`;
+      else await sql`DELETE FROM public.follows WHERE follower_id = ${user.id} AND followed_id = ${target.id}`;
+      const stats = await sql`
+        SELECT
+          (SELECT count(*)::int FROM public.follows WHERE followed_id = ${target.id}) AS followers,
+          (SELECT count(*)::int FROM public.follows WHERE follower_id = ${target.id}) AS following
+      `;
+      return response.status(200).json({ ok: true, following: shouldFollow, ...stats[0] });
+    }
+
+    if (action === "profile_stats") {
+      const username = typeof request.body?.username === "string" ? request.body.username.trim() : "";
+      if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) return response.status(400).json({ error: "Enter a valid creator username." });
+      const rows = await sql`
+        SELECT p.id, p.username, p.display_name, p.bio, p.avatar_url,
+          (SELECT count(*)::int FROM public.follows f WHERE f.followed_id = p.id) AS followers,
+          (SELECT count(*)::int FROM public.follows f WHERE f.follower_id = p.id) AS following,
+          (SELECT count(*)::int FROM public.posts po WHERE po.author_id = p.id) AS posts,
+          EXISTS (SELECT 1 FROM public.follows mine JOIN public.profiles me ON me.id = mine.follower_id
+            WHERE mine.followed_id = p.id AND me.auth_subject = ${(await getUser(request)).id}) AS followed_by_me
+        FROM public.profiles p WHERE lower(p.username) = lower(${username}) LIMIT 1
+      `;
+      if (!rows.length) return response.status(404).json({ error: "Creator profile not found." });
+      return response.status(200).json({ ok: true, profile: rows[0] });
+    }
+
     if (action === "list_comments") {
       const postId = request.body?.postId;
       if (typeof postId !== "string") return response.status(400).json({ error: "A post ID is required." });
