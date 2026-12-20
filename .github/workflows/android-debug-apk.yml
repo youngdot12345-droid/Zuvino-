@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies and build web app
+        env:
+          VITE_NEON_AUTH_URL: https://ep-patient-bread-bjtjr8tl.neonauth.c-3.eu-west-2.aws.neon.tech/zunivo/auth
         run: |
           npm install
           npm run build
