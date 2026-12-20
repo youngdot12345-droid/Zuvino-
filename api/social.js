@@ -112,12 +112,34 @@ export default async function handler(request, response) {
           (SELECT count(*)::int FROM public.follows f WHERE f.followed_id = p.id) AS followers,
           (SELECT count(*)::int FROM public.follows f WHERE f.follower_id = p.id) AS following,
           (SELECT count(*)::int FROM public.posts po WHERE po.author_id = p.id) AS posts,
-          EXISTS (SELECT 1 FROM public.follows mine JOIN public.profiles me ON me.id = mine.follower_id
-            WHERE mine.followed_id = p.id AND mine.follower_id = ${user.id}) AS followed_by_me
+          (SELECT count(*)::int FROM public.post_likes pl JOIN public.posts po ON po.id = pl.post_id WHERE po.author_id = p.id) AS total_likes,
+          EXISTS (SELECT 1 FROM public.follows mine WHERE mine.followed_id = p.id AND mine.follower_id = ${user.id}) AS followed_by_me
         FROM public.profiles p WHERE lower(p.username) = lower(${username}) LIMIT 1
       `;
       if (!rows.length) return response.status(404).json({ error: "Creator profile not found." });
-      return response.status(200).json({ ok: true, profile: rows[0] });
+      const posts = await sql`
+        SELECT po.id, po.body, po.created_at,
+          (SELECT count(*)::int FROM public.post_likes pl WHERE pl.post_id = po.id) AS like_count,
+          (SELECT count(*)::int FROM public.post_comments pc WHERE pc.post_id = po.id) AS comment_count,
+          (SELECT count(*)::int FROM public.post_views pv WHERE pv.post_id = po.id) AS view_count,
+          EXISTS (SELECT 1 FROM public.post_likes mine WHERE mine.post_id = po.id AND mine.user_id = ${user.id}) AS liked_by_me
+        FROM public.posts po WHERE po.author_id = ${rows[0].id}
+        ORDER BY po.created_at DESC LIMIT 100
+      `;
+      return response.status(200).json({ ok: true, profile: rows[0], posts });
+    }
+
+    if (action === "record_post_view") {
+      const postId = request.body?.postId;
+      if (typeof postId !== "string") return response.status(400).json({ error: "A post ID is required." });
+      await sql`
+        INSERT INTO public.post_views (post_id, viewer_id)
+        SELECT p.id, ${user.id} FROM public.posts p
+        WHERE p.id = ${postId}::uuid AND p.author_id <> ${user.id}
+        ON CONFLICT (post_id, viewer_id) DO UPDATE SET viewed_at = now()
+      `;
+      const counts = await sql`SELECT count(*)::int AS view_count FROM public.post_views WHERE post_id = ${postId}::uuid`;
+      return response.status(200).json({ ok: true, view_count: counts[0].view_count });
     }
 
     if (action === "list_comments") {
