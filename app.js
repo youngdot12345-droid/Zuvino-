@@ -287,6 +287,8 @@ function renderDatabasePost(post) {
   });
   actions.append(like, comments);
   article.append(top, body, actions);
+  // A view is counted once per signed-in viewer and post in the database.
+  socialRequest("POST", { action: "record_post_view", postId: post.id }).catch(() => {});
   return article;
 }
 
@@ -349,8 +351,81 @@ function openCreateComposer() {
 }
 
 document.getElementById("createBtn").addEventListener("click", openCreateComposer);
-document.getElementById("profileBtn").addEventListener("click", () => { location.href = "auth.html"; });
-document.querySelector(".avatar")?.addEventListener("click", () => { location.href = "auth.html"; });
+async function openOwnProfile() {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:grid;gap:16px;";
+  const summary = document.createElement("div");
+  summary.textContent = "Loading your profile…";
+  summary.style.color = "#c6cada";
+  const postsWrap = document.createElement("div");
+  postsWrap.style.cssText = "display:grid;gap:12px;";
+  wrap.append(summary, postsWrap);
+  openPanel("Your profile", wrap);
+  try {
+    const session = await socialRequest("GET");
+    if (!session.user?.username) throw new Error("Please sign in to view your profile.");
+    const result = await socialRequest("POST", { action: "profile_stats", username: session.user.username });
+    const p = result.profile;
+    summary.replaceChildren();
+    const name = document.createElement("h3");
+    name.textContent = p.display_name || p.username;
+    name.style.cssText = "margin:0 0 5px;font-size:20px;";
+    const handle = document.createElement("p");
+    handle.textContent = "@" + p.username;
+    handle.style.cssText = "margin:0 0 14px;color:#aeb4c5;font-size:13px;";
+    const stats = document.createElement("div");
+    stats.style.cssText = "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;text-align:center;";
+    [[p.followers,"Followers"],[p.following,"Following"],[p.posts,"Posts"],[p.total_likes,"Likes"]].forEach(([value,label]) => {
+      const cell = document.createElement("div");
+      cell.style.cssText = "padding:12px 4px;background:#0c101a;border:1px solid #303649;border-radius:11px;";
+      const number = document.createElement("strong");
+      number.textContent = Number(value || 0).toLocaleString();
+      number.style.cssText = "display:block;font-size:16px;";
+      const caption = document.createElement("small");
+      caption.textContent = label;
+      caption.style.cssText = "display:block;margin-top:4px;color:#aeb4c5;font-size:10px;";
+      cell.append(number,caption); stats.append(cell);
+    });
+    summary.append(name,handle,stats);
+    const heading = document.createElement("h3");
+    heading.textContent = "Your posts";
+    heading.style.cssText = "margin:4px 0 0;font-size:16px;";
+    postsWrap.append(heading);
+    if (!result.posts?.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "You haven't published a post yet.";
+      empty.style.cssText = "color:#aeb4c5;font-size:13px;";
+      postsWrap.append(empty);
+    }
+    (result.posts || []).forEach(post => {
+      const card = document.createElement("article");
+      card.style.cssText = "padding:13px;border:1px solid #303649;border-radius:12px;background:#0c101a;";
+      const content = document.createElement("p");
+      content.textContent = post.body;
+      content.style.cssText = "white-space:pre-wrap;line-height:1.5;margin:0 0 12px;";
+      const metrics = document.createElement("small");
+      metrics.textContent = "♥ " + Number(post.like_count).toLocaleString() + " likes   ·   ◉ " + Number(post.view_count).toLocaleString() + " viewers   ·   ◌ " + Number(post.comment_count).toLocaleString() + " comments";
+      metrics.style.cssText = "color:#c6cada;font-size:11px;";
+      const commentBtn = document.createElement("button");
+      commentBtn.type = "button";
+      commentBtn.textContent = "View comments";
+      commentBtn.style.cssText = "display:block;margin-top:10px;padding:8px 11px;border:1px solid #514078;border-radius:8px;background:#211a35;color:#e8dcff;";
+      commentBtn.addEventListener("click", async () => {
+        try {
+          const comments = await socialRequest("POST", { action:"list_comments", postId:post.id });
+          const lines = comments.comments.map(item => (item.display_name || item.username) + ": " + item.body);
+          openPanel("Post comments", lines.length ? lines.join("\\n") : "No comments yet.");
+        } catch(error) { notify(error.message); }
+      });
+      card.append(content,metrics,commentBtn);
+      postsWrap.append(card);
+    });
+  } catch(error) {
+    summary.textContent = error.message;
+  }
+}
+document.getElementById("profileBtn").addEventListener("click", openOwnProfile);
+document.querySelector(".avatar")?.addEventListener("click", openOwnProfile);
 
 document.querySelector(".icon-button")?.addEventListener("click", () => {
   const form = document.createElement("form");
@@ -388,7 +463,7 @@ document.querySelectorAll(".nav-item").forEach(button => {
       return;
     }
     if (page === "Profile") {
-      location.href = "auth.html";
+      openOwnProfile();
       return;
     }
     if (page === "Explore") {
