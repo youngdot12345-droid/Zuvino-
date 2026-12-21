@@ -62,3 +62,47 @@ html,body{min-height:100%;height:100%;overflow:hidden}
   .engage-button{min-width:42px;}
   .bottom-nav{z-index:20;}
 }
+
+/* Zunivo immersive, swipe-through social feed styling */
+@media(max-width:850px){
+  html,body{height:100%;overflow:hidden}
+  .topbar{height:64px;padding:0 13px;background:#090b12f5}
+  .brand{font-size:25px}
+  .top-actions{gap:8px}
+  .top-actions .auth-link{padding:8px 9px;font-size:10px}
+  .icon-button,.avatar{width:36px;height:36px;flex:0 0 36px}
+  .app-shell{height:calc(100dvh - 64px);margin:64px 0 0;padding:0;display:block;overflow:hidden}
+  .feed-column{height:100%;padding:0 0 calc(62px + env(safe-area-inset-bottom));overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain}
+  .feed-heading{display:none}
+  .feed-tabs{position:sticky;top:0;z-index:4;justify-content:center;gap:28px;margin:0;padding:13px 10px 0;background:linear-gradient(180deg,#090b12f5,#090b12c9);border:0}
+  .tab{padding:0 2px 11px;font-size:13px;color:#d4d4dd}
+  .tab.active{border-bottom:2px solid var(--accent);color:#fff}
+  .video-card,.zunivo-db-post{width:100%;height:calc(100dvh - 126px)!important;min-height:500px!important;margin:0 0 0!important;border:0!important;border-radius:0!important;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden}
+  .video-stage{height:100%!important;min-height:500px!important;max-height:none!important}
+  .video-copy{left:17px;right:76px;bottom:112px}
+  .video-copy h2{font-size:clamp(27px,7vw,36px)}
+  .video-bottom{left:16px;right:76px;bottom:18px}
+  .engagement{right:10px;top:auto;bottom:115px;transform:none;gap:17px}
+  .engage-button{min-width:42px;color:#fff;text-shadow:0 1px 4px #000}
+  .engage-button span{font-size:28px}
+  .engage-button b{font-size:10px}
+  .welcome-panel{display:flex;margin:0;border-radius:0;min-height:170px;scroll-snap-align:start}
+  .zunivo-db-post{padding:0!important;display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(ellipse at 65% 25%,#34305a 0%,#1b2036 42%,#090e19 100%)!important}
+  .feed-post-header{position:absolute;top:65px;left:18px;right:72px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+  .feed-post-header strong{font-size:14px;color:#fff}
+  .feed-post-header small{font-size:10px;color:#d0cde0}
+  .feed-post-caption{position:absolute;left:18px;right:76px;bottom:28px;margin:0!important;max-height:30%;overflow:auto;color:#fff!important;font-size:16px;line-height:1.45!important;text-shadow:0 1px 5px #000}
+  .feed-post-actions{position:absolute;right:9px;bottom:105px;display:flex;flex-direction:column;align-items:center;gap:15px;max-width:56px}
+  .feed-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;max-width:56px;padding:0;border:0;background:transparent;color:#fff;font-size:10px;font-weight:650;text-align:center;text-shadow:0 1px 4px #000}
+  .feed-action.like-action,.feed-action.comment-action,.feed-action.share-action,.feed-action.save-action{font-size:10px}
+  .feed-action.like-action::first-letter{font-size:23px}
+  .feed-action.view-action{font-size:9px;color:#eee}
+  .bottom-nav{z-index:15;background:#090b12f7}
+}
+@media(min-width:851px){
+  .feed-column{scroll-snap-type:y mandatory}
+  .video-card,.zunivo-db-post{scroll-snap-align:start;scroll-snap-stop:always}
+  .zunivo-db-post{min-height:calc(100dvh - 180px)!important;display:flex;flex-direction:column;justify-content:flex-end;padding:32px!important;background:radial-gradient(ellipse at 65% 25%,#34305a,#1b2036 45%,#090e19)!important}
+  .feed-post-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .feed-action{border:1px solid #ffffff25;border-radius:9px;background:#090b1277;color:#fff;padding:8px 11px}
+}
