@@ -208,9 +208,9 @@ saveBtn.addEventListener("click", () => {
 function renderDatabasePost(post) {
   const article = document.createElement("article");
   article.className = "video-card zunivo-db-post";
-  article.style.cssText = "margin:18px 0;padding:18px;border:1px solid #303649;border-radius:16px;background:#121725;color:#f7f8fc;";
+  article.classList.add("feed-post-card");
   const top = document.createElement("div");
-  top.style.cssText = "display:flex;justify-content:space-between;gap:12px;align-items:center;";
+  top.className = "feed-post-header";
   const author = document.createElement("strong");
   author.textContent = post.display_name || ("@" + post.username);
   const date = document.createElement("small");
@@ -219,10 +219,11 @@ function renderDatabasePost(post) {
   top.append(author, date);
   const body = document.createElement("p");
   body.textContent = post.body;
-  body.style.cssText = "white-space:pre-wrap;line-height:1.6;color:#e1e4ef;margin:16px 0;";
+  body.className = "feed-post-caption";
   const actions = document.createElement("div");
-  actions.style.cssText = "display:flex;gap:16px;align-items:center;flex-wrap:wrap;";
+  actions.className = "feed-post-actions";
   const like = document.createElement("button");
+  like.className = "feed-action like-action";
   let liked = Boolean(post.liked_by_me);
   let count = Number(post.like_count || 0);
   const drawLike = () => { like.textContent = (liked ? "♥ " : "♡ ") + count + " Likes"; };
@@ -238,9 +239,11 @@ function renderDatabasePost(post) {
     finally { like.disabled = false; }
   });
   const views = document.createElement("span");
+  views.className = "feed-action view-action";
   views.textContent = "◉ " + Number(post.view_count || 0).toLocaleString() + " views";
   views.style.cssText = "font-size:11px;color:#aeb4c5;";
   const comments = document.createElement("button");
+  comments.className = "feed-action comment-action";
   comments.textContent = "Comments (" + Number(post.comment_count || 0) + ")";
   comments.addEventListener("click", async () => {
     try {
@@ -288,7 +291,33 @@ function renderDatabasePost(post) {
       });
     } catch (error) { notify(error.message); }
   });
-  actions.append(like, comments, views);
+  const share = document.createElement("button");
+  share.className = "feed-action share-action";
+  share.textContent = "↗ Share";
+  share.addEventListener("click", async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: "Zunivo post", text: post.body, url: location.href });
+      else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(location.href); notify("Post link copied"); }
+      else notify("Sharing is not available on this device.");
+    } catch (error) { if (error.name !== "AbortError") notify("Sharing is not available right now."); }
+  });
+  const save = document.createElement("button");
+  save.className = "feed-action save-action";
+  const savedKey = "zunivo-saved-posts";
+  let savedIds = [];
+  try { savedIds = JSON.parse(localStorage.getItem(savedKey) || "[]"); } catch {}
+  let isSaved = savedIds.includes(String(post.id));
+  const drawSaved = () => { save.textContent = isSaved ? "★ Saved" : "☆ Save"; };
+  drawSaved();
+  save.addEventListener("click", () => {
+    savedIds = savedIds.filter(id => id !== String(post.id));
+    isSaved = !isSaved;
+    if (isSaved) savedIds.push(String(post.id));
+    localStorage.setItem(savedKey, JSON.stringify(savedIds));
+    drawSaved();
+    notify(isSaved ? "Post saved" : "Post removed from saved items");
+  });
+  actions.append(like, comments, views, share, save);
   article.append(top, body, actions);
   // A view is counted once per signed-in viewer and post in the database.
   socialRequest("POST", { action: "record_post_view", postId: post.id }).catch(() => {});
