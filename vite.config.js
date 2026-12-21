@@ -8,7 +8,11 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: "index.html",
-        auth: "auth.html"
+        auth: "auth.html",
+        games: "games.html",
+        quickTap: "quick-tap.html",
+        brainMatch: "brain-match.html",
+        blockPuzzle: "block-puzzle.html"
       }
     }
   }
