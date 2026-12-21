@@ -353,7 +353,8 @@ function openCreateComposer() {
   });
 }
 
-document.getElementById("createBtn").addEventListener("click", openCreateComposer);
+document.getElementById("createBtn")?.addEventListener("click", openCreateComposer);
+document.getElementById("mobileCreateBtn")?.addEventListener("click", openCreateComposer);
 async function openOwnProfile() {
   const wrap = document.createElement("div");
   wrap.style.cssText = "display:grid;gap:16px;";
@@ -498,7 +499,11 @@ document.querySelectorAll(".nav-item").forEach(button => {
     button.classList.add("selected");
     const page = button.dataset.page;
     if (page === "Home") {
-      document.querySelector(".feed-heading h1").textContent = "Discover";
+      document.querySelector(".feed-column")?.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (page === "Wallet") {
+      openPanel("Wallet", "Your Zunivo wallet area will appear here when wallet services are enabled.");
       return;
     }
     if (page === "Create") {
