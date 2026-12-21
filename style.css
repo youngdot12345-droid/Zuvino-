@@ -160,3 +160,10 @@ html,body{min-height:100%;height:100%;overflow:hidden}
   .video-copy{right:76px}
   .video-bottom{right:76px}
 }
+
+/* Compact share control to match the reference action-rail icon sizing. */
+@media(max-width:850px){
+  #shareBtn{min-width:40px!important;width:40px!important;max-width:40px!important;gap:3px!important;padding:0!important}
+  #shareBtn span{font-size:25px!important;line-height:1!important}
+  #shareBtn b{font-size:9px!important;line-height:1.1!important;white-space:nowrap}
+}
