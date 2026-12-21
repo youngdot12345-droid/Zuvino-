@@ -13,13 +13,13 @@
   <main class="game-layout">
     <section class="intro"><p class="eyebrow">ZUNIVO ARCADE • SEASON 01</p><h1>Pick your <span>race.</span></h1><p>Quick races. Clean controls. Built to run smoothly on mobile.</p></section>
     <section class="game-card">
-      <div class="game-card-head"><div><p class="eyebrow">NOW PLAYING</p><h2>Street Sprint</h2><p class="muted">Dodge traffic • Beat your distance record</p></div><span class="live-pill">● PLAYABLE</span></div>
-      <div class="stats"><div><small>DISTANCE</small><strong id="distance">0 m</strong></div><div><small>BEST RUN</small><strong id="best">0 m</strong></div><div><small>SPEED</small><strong id="speed">0 km/h</strong></div></div>
+      <div class="game-card-head"><div><p class="eyebrow">NOW PLAYING</p><h2 id="raceName">Street Sprint</h2><p class="muted"><span id="raceDescription">Dodge traffic • Beat your distance record</span></p></div><span class="live-pill">● PLAYABLE</span></div>
+      <div class="mode-picker" role="group" aria-label="Choose vehicle"><button class="mode-btn selected" data-mode="car">🏎️ Car sprint</button><button class="mode-btn" data-mode="truck">🚚 Truck rally</button></div><div class="stats"><div><small>DISTANCE</small><strong id="distance">0 m</strong></div><div><small>BEST RUN</small><strong id="best">0 m</strong></div><div><small>SPEED</small><strong id="speed">0 km/h</strong></div></div>
       <div class="race-wrap"><canvas id="raceCanvas" aria-label="Car racing game"></canvas><div class="game-overlay" id="gameOverlay"><div class="overlay-box"><span class="flag">🏁</span><h3 id="overlayTitle">Ready to race?</h3><p id="overlayText">Tap start, then steer left and right to avoid traffic.</p><button id="startBtn" class="primary-btn">Start race</button></div></div></div>
       <div class="race-controls"><button class="steer-btn" id="leftBtn" aria-label="Steer left">←</button><button class="primary-btn pause-btn" id="pauseBtn" disabled>Pause</button><button class="steer-btn" id="rightBtn" aria-label="Steer right">→</button></div>
       <p class="control-hint">Use the arrows or A / D keys. On mobile, hold the steering buttons.</p>
     </section>
-    <section class="coming-grid"><article><span>🚚</span><div><b>Truck Rally</b><small>Heavy-vehicle racing • Coming next</small></div><em>SOON</em></article><article><span>🏍️</span><div><b>Bike Rush</b><small>Motorcycle racing • Coming next</small></div><em>SOON</em></article><article><span>🏎️</span><div><b>More car tracks</b><small>New routes and challenges</small></div><em>SOON</em></article></section>
+    <section class="coming-grid"><article><span>🚚</span><div><b>Truck Rally</b><small>Heavy-vehicle racing • Now playable</small></div><em>PLAY</em></article><article><span>🏍️</span><div><b>Bike Rush</b><small>Motorcycle racing • Coming next</small></div><em>SOON</em></article><article><span>🏎️</span><div><b>More car tracks</b><small>New routes and challenges</small></div><em>SOON</em></article></section>
     <p class="footer-note">Zunivo games are in development. Your best distance is saved on this device.</p>
   </main>
   <script type="module" src="game.js"></script>
