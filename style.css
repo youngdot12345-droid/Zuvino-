@@ -40,3 +40,9 @@ body{background:#050b12;overflow:hidden}
 .zunivo-db-post>p{font-size:19px!important;max-width:75%;margin:15px 0!important}
 .zunivo-db-post button{background:transparent;color:white;border:1px solid #ffffff55;border-radius:8px;padding:8px 12px}
 @media(min-width:700px){.video-copy{left:7vw;bottom:130px}.video-copy h2{font-size:36px}.video-bottom{left:7vw}.stage-caption{left:7vw}.engagement{right:5vw}}
+
+.top-actions{display:contents}
+.icon-button{position:fixed;top:10px;left:15px;z-index:12;width:42px;height:42px;border:0;background:transparent;color:#fff;font-size:30px}
+.top-heart{position:fixed;top:10px;right:15px;z-index:12;border:0;background:transparent;color:#fff;display:grid;place-items:center;width:42px;height:42px;padding:0}
+.top-heart span{font-size:34px;line-height:1;font-weight:300}
+.top-heart b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
