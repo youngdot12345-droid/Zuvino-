@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="Zunivo Games — play, compete and connect.">
+  <title>Zunivo Games</title>
+  <link rel="stylesheet" href="games.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="games.html" aria-label="Zunivo Games home">zunivo<span>.</span></a>
+    <div class="top-actions">
+      <span class="online-pill"><i></i> Online</span>
+      <a class="profile-link" href="auth.html" aria-label="Sign in">Sign in</a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">YOUR NEXT PLAY STARTS HERE</p>
+        <h1>Ready to<br><span>play?</span></h1>
+        <p class="intro">Jump into quick games, challenge your friends and climb the rankings.</p>
+        <a class="primary-button" href="#games">Explore games <span>→</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="game-symbol">✦</div><span class="float-shape shape-one">＋</span><span class="float-shape shape-two">★</span>
+      </div>
+    </section>
+
+    <section class="quick-links" aria-label="Gaming sections">
+      <a href="#games" class="quick-card"><span class="quick-icon">🎮</span><span><b>All games</b><small>Find your next game</small></span><strong>›</strong></a>
+      <a href="#multiplayer" class="quick-card"><span class="quick-icon">👥</span><span><b>Play together</b><small>Find players online</small></span><strong>›</strong></a>
+      <a href="#rankings" class="quick-card"><span class="quick-icon">🏆</span><span><b>Rankings</b><small>See top scores</small></span><strong>›</strong></a>
+    </section>
+
+    <section class="section" id="games">
+      <div class="section-heading"><div><p class="eyebrow">PICK YOUR CHALLENGE</p><h2>Game zone</h2></div><span class="section-note">More games on the way</span></div>
+      <div class="game-grid">
+        <article class="game-card game-purple"><div class="game-visual"><span>🧠</span><i>✦</i></div><div class="game-info"><div><h3>Brain Match</h3><p>Train your memory</p></div><span class="game-type">PUZZLE</span></div><button class="game-button" data-game="Brain Match">Coming soon</button></article>
+        <article class="game-card game-blue"><div class="game-visual"><span>⚡</span><i>＋</i></div><div class="game-info"><div><h3>Quick Tap</h3><p>Test your reaction</p></div><span class="game-type">ARCADE</span></div><button class="game-button" data-game="Quick Tap">Coming soon</button></article>
+        <article class="game-card game-orange"><div class="game-visual"><span>🧩</span><i>◇</i></div><div class="game-info"><div><h3>Block Puzzle</h3><p>Fit the pieces</p></div><span class="game-type">PUZZLE</span></div><button class="game-button" data-game="Block Puzzle">Coming soon</button></article>
+        <article class="game-card game-green"><div class="game-visual"><span>🏁</span><i>✦</i></div><div class="game-info"><div><h3>Speed Run</h3><p>Race against time</p></div><span class="game-type">RACING</span></div><button class="game-button" data-game="Speed Run">Coming soon</button></article>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <article class="feature-panel" id="multiplayer"><p class="eyebrow">BRING YOUR PEOPLE</p><h2>Play together.<br>Compete anywhere.</h2><p>Search for players by username, connect online and compare scores in supported games.</p><span class="feature-art" aria-hidden="true">👾</span><span class="status-label">MULTIPLAYER FEATURES IN PROGRESS</span></article>
+      <article class="rank-panel" id="rankings"><p class="eyebrow">THE SCOREBOARD</p><h2>Rankings</h2><div class="rank-empty"><span>🏆</span><b>Your next high score belongs here.</b><small>Scores and player rankings will appear when games are released.</small></div></article>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement space"><span>ADVERTISEMENT</span></div>
+    <footer><span class="brand footer-brand">zunivo<span>.</span></span><small>Play fair. Have fun. Keep it moving.</small></footer>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a class="selected" href="games.html"><span>⌂</span>Home</a>
+    <a href="#games"><span>🎮</span>Games</a>
+    <a href="#multiplayer"><span>♧</span>Players</a>
+    <a href="#rankings"><span>🏆</span>Ranks</a>
+    <a href="auth.html"><span>◉</span>Profile</a>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="games.js"></script>
+</body>
+</html>
