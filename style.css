@@ -106,3 +106,38 @@ html,body{min-height:100%;height:100%;overflow:hidden}
   .feed-post-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
   .feed-action{border:1px solid #ffffff25;border-radius:9px;background:#090b1277;color:#fff;padding:8px 11px}
 }
+
+/* Match the requested short-video control arrangement; keep existing Zunivo actions wired. */
+@media(max-width:850px){
+  .topbar{height:0;min-height:0;padding:0;border:0;background:transparent;overflow:visible}
+  .topbar .brand,.topbar .auth-link,.topbar .avatar{display:none!important}
+  .top-actions{display:block!important}
+  .top-actions .icon-button{display:none!important}
+  .app-shell{height:100dvh;margin:0;padding:0;overflow:hidden}
+  .feed-column{height:100dvh;padding:0 0 calc(68px + env(safe-area-inset-bottom));}
+  .feed-tabs{position:fixed;top:0;left:0;right:0;height:58px;z-index:18;display:flex;align-items:center;justify-content:flex-start;gap:clamp(12px,3.2vw,23px);padding:0 12px;background:linear-gradient(180deg,#090b12e8,#090b12a8);overflow-x:auto;scrollbar-width:none}
+  .feed-tabs::-webkit-scrollbar{display:none}
+  .feed-tabs .tab{flex:0 0 auto;white-space:nowrap;padding:7px 0 9px;margin:0;border:0;background:none;color:#c7c5cf;font-size:clamp(11px,3.2vw,14px);font-weight:650}
+  .feed-tabs .tab.active{color:#fff;border-bottom:3px solid #fff;font-weight:850}
+  .feed-search{position:sticky!important;right:0;top:auto!important;left:auto!important;display:grid!important;place-items:center;flex:0 0 34px;width:34px;height:40px;border:0;background:#10121b;color:#fff;font-size:29px;z-index:3}
+  .video-card,.zunivo-db-post{height:calc(100dvh - 68px - env(safe-area-inset-bottom))!important;min-height:0!important;margin:0!important;border-radius:0!important}
+  .video-stage{height:100%!important;min-height:0!important}
+  .video-copy{left:20px;right:82px;bottom:86px}
+  .video-bottom{left:20px;right:82px;bottom:20px}
+  .creator-avatar{width:44px;height:44px}
+  .follow-button{position:absolute;right:-65px;bottom:calc(100% + 410px);width:42px;height:42px;padding:0;border:0;border-radius:50%;background:#fff;color:#ec2858;font-size:0;display:grid;place-items:center}
+  .follow-button::after{content:"+";font-size:25px;font-weight:800;line-height:1}
+  .engagement{position:absolute;right:10px;top:auto;bottom:118px;transform:none;display:flex;flex-direction:column;align-items:center;gap:19px;padding:0}
+  .engage-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:48px;color:#fff}
+  .engage-button span{font-size:34px;line-height:1;color:#fff}
+  .engage-button b{font-size:10px;line-height:1.15;color:#fff}
+  #likeBtn.liked span{color:#ff315d}
+  #saveBtn span{font-size:31px}
+  #shareBtn span{font-size:35px}
+  .welcome-panel{display:none}
+  .bottom-nav{height:66px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#050505;border-top:1px solid #25252b}
+  .nav-item{min-width:54px;color:#c8c8ce;font-size:10px;font-weight:650;gap:3px}
+  .nav-item span{font-size:26px;line-height:1}
+  .nav-item.selected{color:#fff}
+  .nav-item[data-page="Create"] span{font-size:31px;color:#fff}
+}
