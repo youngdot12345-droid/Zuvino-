@@ -3,3 +3,5 @@
 .game-racing .game-visual{background:linear-gradient(140deg,#6b3342,#30223e)}
 .game-truck .game-visual{background:linear-gradient(140deg,#62502d,#333047)}
 .game-bike .game-visual{background:linear-gradient(140deg,#245c57,#202d46)}
+
+.game-play-link{display:block;text-align:center;text-decoration:none;cursor:pointer}
