@@ -12,7 +12,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="Zunivo home">zunivo<span>.</span></a>
-    <div class="top-actions"><a class="auth-link" id="accountAction" href="auth.html">Sign up / Log in</a><button class="icon-button" aria-label="Search">⌕</button><button class="top-heart" id="saveBtn" aria-label="Save featured post"><span>☆</span><b>Save</b></button><button class="avatar" aria-label="Your profile">U</button></div>
+    <div class="top-actions"><a class="auth-link" id="accountAction" href="auth.html">Sign up / Log in</a><button class="icon-button" aria-label="Search">⌕</button><button class="avatar" aria-label="Your profile">U</button></div>
   </header>
 
   <main class="app-shell">
@@ -38,7 +38,7 @@
           <button class="engage-button" id="likeBtn"><span>♡</span><b id="likeCount">2.4k</b></button>
           <button class="engage-button" id="commentBtn"><span>◌</span><b>Comments</b></button>
           <button class="engage-button" id="shareBtn"><span>↗</span><b>Share</b></button>
-          
+          <button class="engage-button" id="saveBtn"><span>☆</span><b>Save</b></button>
         </div>
       </article>
       <section class="welcome-panel"><div><p class="eyebrow">MADE FOR YOUR MOMENTS</p><h2>Watch. Connect. Discover.</h2><p>Find creators, share what you love, and be part of the conversation.</p></div><span class="spark">✦</span></section>
@@ -50,12 +50,12 @@
     </aside>
   </main>
 
-  <button class="floating-create" id="mobileCreateBtn" aria-label="Create a post">＋</button>
   <nav class="bottom-nav" aria-label="Main navigation">
-    <button class="nav-item selected" data-page="Home"><span>⌂</span>For You</button>
-    <button class="nav-item" data-page="Inbox"><span>◌</span>Chat</button>
-    <button class="nav-item" data-page="Wallet"><span>₦</span>Wallet</button>
-    <button class="nav-item" data-page="Profile"><span>◯</span>Profile</button>
+    <button class="nav-item selected" data-page="Home"><span>⌂</span>Home</button>
+    <button class="nav-item" data-page="Explore"><span>⌕</span>Explore</button>
+    <button class="nav-item" data-page="Create"><span>＋</span>Create</button>
+    <button class="nav-item" data-page="Inbox"><span>✉</span>Inbox</button>
+    <button class="nav-item" data-page="Profile"><span>◉</span>Profile</button>
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
