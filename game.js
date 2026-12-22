@@ -1,4 +1,12 @@
 const canvas=document.getElementById("raceCanvas");
+const connectionStatus=document.createElement("div");
+connectionStatus.style.cssText="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:20;max-width:calc(100% - 24px);padding:8px 13px;border-radius:20px;background:#7a2630;color:white;font:700 12px system-ui;display:none;pointer-events:none";
+connectionStatus.textContent="Offline — your race still works";
+document.body.append(connectionStatus);
+function updateConnectionStatus(){connectionStatus.style.display=navigator.onLine?"none":"block";}
+window.addEventListener("online",updateConnectionStatus);
+window.addEventListener("offline",updateConnectionStatus);
+updateConnectionStatus();
 const ctx=canvas.getContext("2d",{alpha:false});
 const distanceEl=document.getElementById("distance"),bestEl=document.getElementById("best"),speedEl=document.getElementById("speed");
 const overlay=document.getElementById("gameOverlay"),titleEl=document.getElementById("overlayTitle"),textEl=document.getElementById("overlayText");
