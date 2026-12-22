@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths:
       - "app.js"
+      - "game.js"
+      - "game.html"
+      - "game.css"
       - "admob.js"
       - "capacitor.config.ts"
       - "package.json"
