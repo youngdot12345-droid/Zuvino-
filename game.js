@@ -74,7 +74,7 @@ function makeTree(x, z, scale = 1) {
   crown.position.y = 2.45; crown.castShadow = true; group.add(crown);
   group.position.set(x, 0, z); group.scale.setScalar(scale); scene.add(group); scenery.push(group);
 }
-for ((let i = 0; i < 24; i++)) {
+for (let i = 0; i < 24; i++) {
   makeTree(-9 - Math.random() * 4, -i * 9 - 10, .75 + Math.random() * .6);
   makeTree(9 + Math.random() * 4, -i * 9 - 14, .75 + Math.random() * .6);
 }
