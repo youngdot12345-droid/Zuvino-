@@ -9,6 +9,7 @@ async function getAccessToken() {
   return token;
 }
 async function socialRequest(method = "GET", payload) {
+  if (!navigator.onLine) throw new Error("You are offline. Reconnect to use account and community features.");
   const headers = {};
   if (method === "POST") {
     headers["Content-Type"] = "application/json";
@@ -16,9 +17,15 @@ async function socialRequest(method = "GET", payload) {
   } else {
     try { headers.Authorization = `Bearer ${await getAccessToken()}`; } catch {}
   }
-  const response = await fetch("/api/social", {
-    method, headers, ...(payload ? { body: JSON.stringify(payload) } : {})
-  });
+  let response;
+  try {
+    response = await fetch("/api/social", {
+      method, headers, ...(payload ? { body: JSON.stringify(payload) } : {}),
+      signal: AbortSignal.timeout(12000)
+    });
+  } catch {
+    throw new Error(navigator.onLine ? "Zunivo could not reach the server. Please try again." : "You are offline. Local game and saved device content remain available.");
+  }
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "Could not connect to Zunivo. Please try again.");
   return result;
@@ -606,3 +613,22 @@ refreshAccountAction();
 import("./admob.js").then(({ startAdMob }) => startAdMob()).catch(error => {
   console.warn("Zunivo ads are not available in this environment.", error);
 });
+
+
+(function setupConnectionStatus() {
+  const bar = document.createElement("div");
+  bar.id = "zunivo-connection-status";
+  bar.setAttribute("role", "status");
+  bar.setAttribute("aria-live", "polite");
+  bar.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;max-width:calc(100% - 24px);padding:9px 14px;border-radius:22px;background:#7a2630;color:#fff;font:700 12px system-ui;box-shadow:0 4px 18px #0006;display:none;text-align:center;pointer-events:none";
+  bar.textContent = "You are offline — local features remain available";
+  document.body.append(bar);
+  function update() {
+    const offline = !navigator.onLine;
+    bar.style.display = offline ? "block" : "none";
+    if (!offline) notify("Connection restored");
+  }
+  window.addEventListener("offline", update);
+  window.addEventListener("online", update);
+  update();
+})();
