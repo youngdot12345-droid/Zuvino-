@@ -32,12 +32,21 @@ This repository contains Unity scripts, not a complete Unity-generated project o
 6. Add a camera with VehicleCameraFollow and assign the vehicle as its target.
 7. Connect mobile UI controls to VehicleInput's SetSteering, SetThrottle, and SetBrake methods; reset values when touch is released.
 
+## Ambient traffic foundation
+
+The `Assets/Scripts/Traffic/` folder now contains:
+- `TrafficRoute.cs` — ordered waypoint paths with optional looping and editor gizmos.
+- `TrafficVehicleAI.cs` — lightweight Rigidbody-based traffic that follows a route, steers toward waypoints, controls speed, and slows when its forward sensor detects an obstacle.
+
+To use it, create waypoint objects along a lane, add `TrafficRoute` to an empty GameObject, assign the waypoint transforms in order, then add `TrafficVehicleAI` to a traffic vehicle prefab with a non-kinematic Rigidbody and simple colliders. Assign the route in the Inspector. Keep traffic counts modest on mobile and use efficient vehicle meshes/colliders. This is a starter AI system; it still needs Unity compilation, scene tuning, and collision testing.
+
 ## Next stages
 
-1. Replace the blockout road and scenery with detailed, realistic art assets and road markings.
-2. Add a high-quality car model, wheel setup, materials, and vehicle audio.
-3. Tune handling and profile performance on real Android devices.
-4. Expand to trucks, motorcycles, more routes, and online game modes.
+1. Add a traffic spawner with a configurable vehicle cap and spawn spacing.
+2. Build bridges, flyovers, exits, and junctions into the highway environment.
+3. Replace the blockout road, traffic, and scenery with detailed PBR materials and high-quality vehicle/environment art.
+4. Tune handling and profile performance on real Android devices.
+5. Expand to trucks, motorcycles, more routes, and online game modes.
 
 ## Quality goals
 
