@@ -1,45 +1,230 @@
-const canvas=document.getElementById("raceCanvas");
-const connectionStatus=document.createElement("div");
-connectionStatus.style.cssText="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:20;max-width:calc(100% - 24px);padding:8px 13px;border-radius:20px;background:#7a2630;color:white;font:700 12px system-ui;display:none;pointer-events:none";
-connectionStatus.textContent="Offline — your race still works";
-document.body.append(connectionStatus);
-function updateConnectionStatus(){connectionStatus.style.display=navigator.onLine?"none":"block";}
-window.addEventListener("online",updateConnectionStatus);
-window.addEventListener("offline",updateConnectionStatus);
-updateConnectionStatus();
-const ctx=canvas.getContext("2d",{alpha:false});
-const distanceEl=document.getElementById("distance"),bestEl=document.getElementById("best"),speedEl=document.getElementById("speed");
-const overlay=document.getElementById("gameOverlay"),titleEl=document.getElementById("overlayTitle"),textEl=document.getElementById("overlayText");
-const startBtn=document.getElementById("startBtn"),pauseBtn=document.getElementById("pauseBtn");
-let bestKey="zunivo-street-sprint-best";
-let mode="car";
-let best=Number(localStorage.getItem(bestKey)||0),running=false,paused=false,ended=false,lastTime=0,distance=0,speed=0,spawnTimer=0,roadOffset=0,traffic=[],steer=0,playerX=.5,raf=0;
-bestEl.textContent=best+" m";
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function resize(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
-function dimensions(){return {w:canvas.clientWidth,h:canvas.clientHeight};}
-function roundedRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
-function drawCar(x,y,w,h,color,player=false,truck=false){if(truck){roundedRect(x-w*.48,y-h*.5,w*.96,h*.56,5,color);roundedRect(x-w*.36,y-h*.43,w*.72,h*.19,3,"#dce8f0");roundedRect(x-w*.45,y+h*.1,w*.9,h*.37,4,"#66758a");ctx.fillStyle="#111827";for(const side of [-1,1]){ctx.beginPath();ctx.arc(x+side*w*.4,y-h*.12,w*.11,0,Math.PI*2);ctx.arc(x+side*w*.4,y+h*.37,w*.11,0,Math.PI*2);ctx.fill();}}else{roundedRect(x-w/2,y-h/2,w,h,Math.max(5,w*.18),color);roundedRect(x-w*.31,y-h*.31,w*.62,h*.24,4,player?"#b9eaff":"#cbd6e5");roundedRect(x-w*.3,y+h*.12,w*.6,h*.2,4,"#182536");ctx.fillStyle="#101827";ctx.fillRect(x-w*.56,y-h*.27,w*.13,h*.23);ctx.fillRect(x+w*.43,y-h*.27,w*.13,h*.23);ctx.fillRect(x-w*.56,y+h*.12,w*.13,h*.23);ctx.fillRect(x+w*.43,y+h*.12,w*.13,h*.23);if(player){ctx.fillStyle="#e8f6ff";ctx.fillRect(x-w*.32,y-h*.47,w*.2,3);ctx.fillRect(x+w*.12,y-h*.47,w*.2,3);}}}
-function drawBike(x,y,w,h){ctx.save();ctx.translate(x,y);ctx.fillStyle="#101827";ctx.beginPath();ctx.arc(-w*.28,h*.28,w*.19,0,Math.PI*2);ctx.arc(w*.28,h*.28,w*.19,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#a9d9ff";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-w*.28,h*.28);ctx.lineTo(-w*.08,-h*.12);ctx.lineTo(w*.28,h*.28);ctx.lineTo(w*.08,-h*.12);ctx.lineTo(-w*.08,-h*.12);ctx.moveTo(w*.08,-h*.12);ctx.lineTo(w*.2,-h*.3);ctx.stroke();roundedRect(-w*.13,-h*.28,w*.26,h*.48,5,"#e44f62");roundedRect(-w*.1,-h*.4,w*.2,h*.13,4,"#dce8f0");ctx.fillStyle="#f8d36b";ctx.fillRect(-3,-h*.48,6,4);ctx.restore();}
-function draw(){const {w,h}=dimensions();if(!w||!h)return;ctx.fillStyle="#173a32";ctx.fillRect(0,0,w,h);const roadW=w*.72,left=(w-roadW)/2,laneW=roadW/3;const stripe=(roadOffset*1.5)%76;for(let side=0;side<2;side++){const sx=side===0?0:left+roadW;const sw=side===0?left:w-left-roadW;ctx.fillStyle="#214b3b";ctx.fillRect(sx,0,sw,h);for(let y=-70+stripe;y<h+70;y+=76){ctx.fillStyle="#2b6049";ctx.beginPath();ctx.arc(side===0?left*.28:left+roadW+(w-left-roadW)*.72,y,Math.max(5,w*.018),0,Math.PI*2);ctx.fill();ctx.fillStyle="#a8c78a";ctx.fillRect(side===0?left*.28-1:left+roadW+(w-left-roadW)*.72-1,y+8,2,12);}}ctx.fillStyle="#394454";ctx.fillRect(left,0,roadW,h);ctx.fillStyle="#d8d0a0";ctx.fillRect(left+3,0,4,h);ctx.fillRect(left+roadW-7,0,4,h);ctx.fillStyle="#ffffff18";ctx.fillRect(left+9,0,2,h);ctx.fillRect(left+roadW-11,0,2,h);ctx.strokeStyle="#d5dce477";ctx.lineWidth=3;ctx.setLineDash([25,26]);ctx.lineDashOffset=-roadOffset;for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(left+laneW*i,0);ctx.lineTo(left+laneW*i,h);ctx.stroke();}ctx.setLineDash([]);traffic.forEach(car=>{ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(left+laneW*(car.lane+.5)+3,car.y+24,13,25,0,0,Math.PI*2);ctx.fill();drawCar(left+laneW*(car.lane+.5),car.y,Math.min(37,laneW*.43),58,car.color);});const px=left+laneW*(playerX*2+.5),py=h*.79;ctx.fillStyle="#0009";ctx.beginPath();ctx.ellipse(px+3,py+25,mode==="truck"?22:17,mode==="truck"?10:8,0,0,Math.PI*2);ctx.fill();if(mode==="bike"){drawBike(px,py,34,70);}else{drawCar(px,py,Math.min(mode==="truck"?52:40,laneW*(mode==="truck"?.61:.47)),mode==="truck"?82:66,mode==="truck"?"#e4a34c":"#9b79ff",true,mode==="truck");}ctx.fillStyle="#ffffff18";ctx.fillRect(0,0,w,5);}
-function reset(){distance=0;speed=0;spawnTimer=0;roadOffset=0;traffic=[];playerX=.5;steer=0;distanceEl.textContent="0 m";speedEl.textContent="0 km/h";draw();}
-function start(){cancelAnimationFrame(raf);reset();running=true;paused=false;ended=false;lastTime=performance.now();overlay.classList.add("hidden");pauseBtn.disabled=false;pauseBtn.textContent="Pause";raf=requestAnimationFrame(loop);}
-function finish(){running=false;ended=true;cancelAnimationFrame(raf);best=Math.max(best,Math.floor(distance));localStorage.setItem(bestKey,String(best));bestEl.textContent=best+" m";pauseBtn.disabled=true;titleEl.textContent="Race complete!";textEl.textContent="You travelled "+Math.floor(distance)+" metres. Give it another run and beat your record.";startBtn.textContent="Race again";overlay.classList.remove("hidden");}
-function loop(now){if(!running||paused)return;const dt=Math.min((now-lastTime)/1000,.035);lastTime=now;speed=mode==="truck"?Math.min(125,65+distance*.045):mode==="bike"?Math.min(185,105+distance*.075):Math.min(170,90+distance*.07);distance+=speed*dt/3.6;roadOffset=(roadOffset+speed*dt*1.8)%44;playerX=clamp(playerX+steer*dt*1.8,0,1);spawnTimer-=dt;if(spawnTimer<=0){const lane=Math.floor(Math.random()*3);if(!traffic.some(c=>c.lane===lane&&c.y<105)){traffic.push({lane,y:-70,color:["#ff805f","#5dc9ef","#f4c65e","#e6e9f2"][Math.floor(Math.random()*4)]});}spawnTimer=Math.max(.55,1.15-distance/900);}
-const {w,h}=dimensions(),roadLeft=(w-w*.72)/2,laneW=w*.72/3;traffic.forEach(car=>car.y+=speed*dt*1.15);traffic=traffic.filter(car=>car.y<h+90);
-const px=roadLeft+laneW*(playerX*2+.5),py=h*.79;for(const car of traffic){const cx=roadLeft+laneW*(car.lane+.5);if(Math.abs(cx-px)<laneW*(mode==="truck"?.43:mode==="bike"?.30:.38)&&Math.abs(car.y-py)<(mode==="truck"?62:mode==="bike"?48:54)){finish();return;}}
-distanceEl.textContent=Math.floor(distance)+" m";speedEl.textContent=Math.floor(speed)+" km/h";draw();raf=requestAnimationFrame(loop);}
-function togglePause(){if(!running)return;if(!paused){paused=true;pauseBtn.textContent="Resume";titleEl.textContent="Race paused";textEl.textContent="Take a breather, then continue your run.";startBtn.textContent="Resume race";overlay.classList.remove("hidden");cancelAnimationFrame(raf);}else{paused=false;overlay.classList.add("hidden");pauseBtn.textContent="Pause";lastTime=performance.now();raf=requestAnimationFrame(loop);}}
-startBtn.addEventListener("click",()=>{if(paused){togglePause();return;}start();});pauseBtn.addEventListener("click",togglePause);
-function bindSteer(button,direction){const down=e=>{e.preventDefault();steer=direction;};const up=e=>{e.preventDefault();if(steer===direction)steer=0;};button.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(name=>button.addEventListener(name,up));}
-bindSteer(document.getElementById("leftBtn"),-1);bindSteer(document.getElementById("rightBtn"),1);
-window.addEventListener("keydown",e=>{if(["ArrowLeft","a","A"].includes(e.key)){steer=-1;e.preventDefault();}if(["ArrowRight","d","D"].includes(e.key)){steer=1;e.preventDefault();}if(e.key===" "&&running){togglePause();e.preventDefault();}});
-window.addEventListener("keyup",e=>{if(["ArrowLeft","a","A","ArrowRight","d","D"].includes(e.key))steer=0;});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&running&&!paused)togglePause();});
-document.querySelectorAll(".mode-btn").forEach(btn=>btn.addEventListener("click",()=>{if(running)return;mode=btn.dataset.mode;document.querySelectorAll(".mode-btn").forEach(b=>b.classList.toggle("selected",b===btn));document.getElementById("raceName").textContent=mode==="truck"?"Truck Rally":mode==="bike"?"Bike Rush":"Street Sprint";document.getElementById("raceDescription").textContent=mode==="truck"?"Drive a heavy truck • Avoid traffic":mode==="bike"?"Ride your motorcycle • Weave through traffic":"Dodge traffic • Beat your distance record";document.getElementById("overlayTitle").textContent=mode==="truck"?"Ready for Truck Rally?":mode==="bike"?"Ready for Bike Rush?":"Ready to race?";document.getElementById("overlayText").textContent=mode==="truck"?"Handle a heavier vehicle and keep your truck clear of traffic.":mode==="bike"?"Ride carefully and steer around traffic.":"Tap start, then steer left and right to avoid traffic.";bestKeyForMode();reset();}));
-function bestKeyForMode(){bestKey=mode==="truck"?"zunivo-truck-rally-best":mode==="bike"?"zunivo-bike-rush-best":"zunivo-street-sprint-best";best=Number(localStorage.getItem(bestKey)||0);bestEl.textContent=best+" m";}
-window.addEventListener("resize",resize);resize();
+import * as THREE from "three";
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(error => console.warn("Zunivo offline support could not be enabled.", error)));
+const canvas = document.getElementById("raceCanvas");
+const distanceEl = document.getElementById("distance");
+const bestEl = document.getElementById("best");
+const speedEl = document.getElementById("speed");
+const overlay = document.getElementById("gameOverlay");
+const titleEl = document.getElementById("overlayTitle");
+const textEl = document.getElementById("overlayText");
+const startBtn = document.getElementById("startBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+
+const connectionStatus = document.createElement("div");
+connectionStatus.textContent = "Offline — local racing remains available";
+connectionStatus.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:20;padding:8px 13px;border-radius:20px;background:#7a2630;color:white;font:700 12px system-ui;display:none;pointer-events:none";
+document.body.append(connectionStatus);
+function updateConnection() { connectionStatus.style.display = navigator.onLine ? "none" : "block"; }
+addEventListener("online", updateConnection);
+addEventListener("offline", updateConnection);
+updateConnection();
+
+let mode = "car";
+let bestKey = "zunivo-street-sprint-best";
+let best = Number(localStorage.getItem(bestKey) || 0);
+let distance = 0, speed = 0, running = false, paused = false;
+let steer = 0, lastTime = 0, spawnClock = 0;
+bestEl.textContent = best + " m";
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91b7d2);
+scene.fog = new THREE.Fog(0x91b7d2, 48, 155);
+const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 240);
+camera.position.set(0, 7.2, 13);
+camera.lookAt(0, 0.2, -12);
+
+scene.add(new THREE.HemisphereLight(0xe6f4ff, 0x536047, 2.1));
+const sun = new THREE.DirectionalLight(0xfff0d5, 2.3);
+sun.position.set(-12, 22, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+scene.add(sun);
+
+const mat = (color, roughness = 0.82, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+const roadMat = mat(0x343d4b), lineMat = mat(0xe8e8df), grassMat = mat(0x477b50);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(13, 220), roadMat);
+road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -75); road.receiveShadow = true; scene.add(road);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 260), grassMat);
+ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.08, -80); ground.receiveShadow = true; scene.add(ground);
+
+const laneMarkers = [];
+for (let lane = -1; lane <= 1; lane += 2) {
+  for (let i = 0; i < 16; i++) {
+    const marker = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.025, 4.2), lineMat);
+    marker.position.set(lane * 2.16, 0.025, -i * 10 - 4);
+    scene.add(marker); laneMarkers.push(marker);
+  }
 }
+for (const x of [-6.45, 6.45]) {
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 220), mat(0xd8c99a));
+  edge.position.set(x, 0.04, -75); scene.add(edge);
+}
+const scenery = [];
+function makeTree(x, z, scale = 1) {
+  const group = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.13, .2, 1.5, 7), mat(0x73513b));
+  trunk.position.y = .75; trunk.castShadow = true; group.add(trunk);
+  const crown = new THREE.Mesh(new THREE.ConeGeometry(.9, 2.4, 8), mat(0x286044));
+  crown.position.y = 2.45; crown.castShadow = true; group.add(crown);
+  group.position.set(x, 0, z); group.scale.setScalar(scale); scene.add(group); scenery.push(group);
+}
+for ((let i = 0; i < 24; i++)) {
+  makeTree(-9 - Math.random() * 4, -i * 9 - 10, .75 + Math.random() * .6);
+  makeTree(9 + Math.random() * 4, -i * 9 - 14, .75 + Math.random() * .6);
+}
+
+function buildVehicle(kind, color, isPlayer = false) {
+  const group = new THREE.Group();
+  const bodyMat = mat(color, .35, .18), glassMat = mat(0x9bc5d9, .22, .12), tireMat = mat(0x10151c);
+  const addBox = (w, h, d, y, material, z = 0) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(0, y, z); mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
+  };
+  if (kind === "bike") {
+    const wheelGeo = new THREE.TorusGeometry(.34, .12, 8, 16);
+    for (const z of [-.85, .85]) {
+      const wheel = new THREE.Mesh(wheelGeo, tireMat);
+      wheel.rotation.y = Math.PI / 2; wheel.position.set(0, .4, z); wheel.castShadow = true; group.add(wheel);
+    }
+    addBox(.35, .42, 1.15, .92, bodyMat);
+    addBox(.48, .16, .55, 1.17, glassMat, -.1);
+    const rider = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 10), mat(0x202a3b));
+    rider.position.set(0, 1.55, .05); rider.castShadow = true; group.add(rider);
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(.22, 12, 10), mat(0xf4c95d));
+    helmet.position.set(0, 1.92, -.02); group.add(helmet);
+  } else {
+    const width = kind === "truck" ? 2.05 : 1.55;
+    const length = kind === "truck" ? 4.5 : 3.15;
+    addBox(width, .65, length, .72, bodyMat);
+    addBox(width * .78, .62, length * .36, 1.28, glassMat, -.38);
+    if (kind === "truck") addBox(width * .9, 1.05, length * .42, 1.52, mat(0xc5cbd2), 1.25);
+    for (const x of [-width * .53, width * .53]) {
+      for (const z of [-length * .34, length * .34]) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .22, 12), tireMat);
+        wheel.rotation.z = Math.PI / 2; wheel.position.set(x, .38, z); wheel.castShadow = true; group.add(wheel);
+      }
+    }
+    const lampMat = mat(0xfff1bd, .25);
+    for (const x of [-width * .32, width * .32]) {
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(.25, .16, .08), lampMat);
+      lamp.position.set(x, .62, -length / 2 - .04); group.add(lamp);
+    }
+  }
+  group.userData.hitWidth = kind === "truck" ? 1.25 : kind === "bike" ? .65 : .95;
+  group.userData.hitLength = kind === "truck" ? 2.25 : kind === "bike" ? .85 : 1.55;
+  return group;
+}
+
+let player = buildVehicle("car", 0x8e68f5, true);
+player.position.set(0, 0, 3); scene.add(player);
+const traffic = [];
+const trafficColors = [0xe65d52, 0x4ba9d2, 0xe8bd56, 0xe5e8ef, 0x3caa83];
+function spawnTraffic() {
+  const lane = [-4.25, 0, 4.25][Math.floor(Math.random() * 3)];
+  const kind = Math.random() < .15 ? "truck" : "car";
+  const vehicle = buildVehicle(kind, trafficColors[Math.floor(Math.random() * trafficColors.length)]);
+  vehicle.position.set(lane, 0, -95);
+  scene.add(vehicle); traffic.push(vehicle);
+}
+function clearTraffic() { for (const v of traffic) scene.remove(v); traffic.length = 0; }
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+function reset() {
+  distance = 0; speed = 0; spawnClock = 0; steer = 0;
+  player.position.x = 0; player.rotation.z = 0;
+  clearTraffic();
+  distanceEl.textContent = "0 m"; speedEl.textContent = "0 km/h";
+}
+function begin() {
+  reset(); running = true; paused = false;
+  overlay.classList.add("hidden"); pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
+  lastTime = performance.now();
+}
+function endRace() {
+  running = false; paused = false;
+  best = Math.max(best, Math.floor(distance));
+  localStorage.setItem(bestKey, String(best)); bestEl.textContent = best + " m";
+  pauseBtn.disabled = true; titleEl.textContent = "Race complete";
+  textEl.textContent = "You travelled " + Math.floor(distance) + " metres. Try again and beat your record.";
+  startBtn.textContent = "Race again"; overlay.classList.remove("hidden");
+}
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - (lastTime || now)) / 1000, .04);
+  if (running && !paused) {
+    lastTime = now;
+    speed = mode === "truck" ? 92 : mode === "bike" ? 148 : 128;
+    distance += speed * dt / 3.6;
+    const worldSpeed = speed * .19;
+    laneMarkers.forEach(m => { m.position.z += worldSpeed * dt; if (m.position.z > 12) m.position.z -= 160; });
+    scenery.forEach(t => { t.position.z += worldSpeed * dt; if (t.position.z > 18) t.position.z -= 230; });
+    player.position.x = THREE.MathUtils.clamp(player.position.x + steer * dt * 8.5, -4.3, 4.3);
+    player.rotation.z = THREE.MathUtils.damp(player.rotation.z, -steer * .13, 7, dt);
+    spawnClock -= dt;
+    if (spawnClock <= 0) { spawnTraffic(); spawnClock = .95 + Math.random() * .45; }
+    for (let i = traffic.length - 1; i >= 0; i--) {
+      const v = traffic[i]; v.position.z += worldSpeed * dt;
+      const hit = Math.abs(v.position.x - player.position.x) < (v.userData.hitWidth + player.userData.hitWidth) * .62 &&
+        Math.abs(v.position.z - player.position.z) < (v.userData.hitLength + player.userData.hitLength) * .42;
+      if (hit) { endRace(); break; }
+      if (v.position.z > 18) { scene.remove(v); traffic.splice(i, 1); }
+    }
+    distanceEl.textContent = Math.floor(distance) + " m";
+    speedEl.textContent = speed + " km/h";
+  }
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+function setMode(next) {
+  if (running) return;
+  mode = next;
+  bestKey = mode === "truck" ? "zunivo-truck-rally-best" : mode === "bike" ? "zunivo-bike-rush-best" : "zunivo-street-sprint-best";
+  best = Number(localStorage.getItem(bestKey) || 0); bestEl.textContent = best + " m";
+  scene.remove(player);
+  player = buildVehicle(mode, mode === "truck" ? 0xe3a34e : mode === "bike" ? 0xe44f62 : 0x8e68f5, true);
+  player.position.set(0, 0, 3); scene.add(player);
+  document.getElementById("raceName").textContent = mode === "truck" ? "Truck Rally 3D" : mode === "bike" ? "Bike Rush 3D" : "Street Sprint 3D";
+  document.getElementById("raceDescription").textContent = mode === "truck" ? "Heavy vehicle • 3D highway run" : mode === "bike" ? "Motorcycle • 3D road run" : "Sports car • 3D highway run";
+  titleEl.textContent = mode === "truck" ? "Ready for Truck Rally?" : mode === "bike" ? "Ready for Bike Rush?" : "Ready to race?";
+  textEl.textContent = "Steer around traffic and keep your vehicle on the road.";
+  startBtn.textContent = "Start race"; reset();
+}
+startBtn.addEventListener("click", () => { if (paused) { paused = false; overlay.classList.add("hidden"); pauseBtn.textContent = "Pause"; lastTime = performance.now(); } else begin(); });
+pauseBtn.addEventListener("click", () => {
+  if (!running) return;
+  paused = !paused;
+  pauseBtn.textContent = paused ? "Resume" : "Pause";
+  titleEl.textContent = paused ? "Race paused" : "Ready?";
+  textEl.textContent = paused ? "Your race is paused." : "Continue your race.";
+  startBtn.textContent = "Resume race"; overlay.classList.toggle("hidden", !paused);
+  if (!paused) lastTime = performance.now();
+});
+function bind(button, direction) {
+  button.addEventListener("pointerdown", e => { e.preventDefault(); steer = direction; });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(type => button.addEventListener(type, e => { e.preventDefault(); if (steer === direction) steer = 0; }));
+}
+bind(document.getElementById("leftBtn"), -1);
+bind(document.getElementById("rightBtn"), 1);
+addEventListener("keydown", e => { if (["ArrowLeft", "a", "A"].includes(e.key)) steer = -1; if (["ArrowRight", "d", "D"].includes(e.key)) steer = 1; });
+addEventListener("keyup", e => { if (["ArrowLeft", "a", "A", "ArrowRight", "d", "D"].includes(e.key)) steer = 0; });
+document.querySelectorAll(".mode-btn").forEach(btn => btn.addEventListener("click", () => {
+  if (running) return;
+  document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("selected", b === btn));
+  setMode(btn.dataset.mode);
+}));
+document.addEventListener("visibilitychange", () => { if (document.hidden && running && !paused) pauseBtn.click(); });
+addEventListener("resize", resize);
+resize();
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
