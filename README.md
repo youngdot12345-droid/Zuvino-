@@ -1,43 +1,44 @@
 # ZUNIVO
 
-ZUNIVO is a mobile-first 3D gaming platform focused on driving and racing.
+ZUNIVO is a mobile-first 3D gaming platform focused on driving and racing, with a visual target inspired by the scale and variety of Payback 2.
 
-## Fresh project direction
+## Current development milestone: highway environment foundation
 
-The current `main` branch is a clean restart for a driving and racing game. The old social-app implementation is not part of the current working tree.
+The repository now includes a procedural highway scene builder at `Assets/Scripts/Environment/HighwayEnvironmentBuilder.cs`. It creates:
+- A long four-lane asphalt highway with shoulders, broken lane dividers, continuous edge lines, and centre reflectors.
+- Roadside guardrails and supports.
+- Streetlight poles and heads.
+- Grass terrain, roadside trees, and distant building silhouettes.
+- Directional sunlight, soft shadows, ambient lighting, and distance fog.
 
-## Current development milestone: vehicle foundation
+The environment builder is a fast scene-blockout foundation. Its generated roadside props are simple geometry, not final photorealistic art. The next visual pass must replace them with detailed PBR road surfaces, authentic barriers, high-quality trees/buildings, decals, and a suitable sky/lighting setup.
 
-The first Unity C# foundation is now in `Assets/Scripts/Vehicle/`:
+## Vehicle foundation
+
+The first Unity C# vehicle scripts are in `Assets/Scripts/Vehicle/`:
 - `VehicleInput.cs` — keyboard input plus public methods for mobile touch controls.
 - `VehicleController.cs` — four-wheel WheelCollider driving, steering, braking, and basic stability force.
 - `VehicleCameraFollow.cs` — smooth third-person chase camera.
-- `.gitignore` — ignores Unity-generated and local IDE files.
 
-## Unity scene setup
+## Assemble the first Unity scene
 
-This repository currently contains the starter scripts, not a complete Unity-generated project or playable scene.
+This repository contains Unity scripts, not a complete Unity-generated project or playable scene yet.
 
-To assemble the first test scene in Unity:
-1. Create a new Unity 3D (URP) project using Unity Hub.
-2. Copy this repository's `Assets/Scripts` folder into the project.
-3. Create a simple test car root with a Rigidbody and VehicleController.
-4. Add four WheelColliders and assign them, plus the visible wheel meshes, in the Inspector.
-5. Add VehicleInput to the car and assign it to VehicleController.
-6. Add a Camera with VehicleCameraFollow and assign the car as its target.
-7. Add a flat test surface and barriers, then tune suspension, mass, torque, and braking before building for Android.
+1. Create a Unity 3D (URP) project in Unity Hub.
+2. Copy this repository's `Assets/Scripts` folder into the Unity project's `Assets` folder.
+3. Create an empty GameObject named `HighwayEnvironment`, add `HighwayEnvironmentBuilder`, and leave `Build On Start` enabled.
+4. Press Play to generate the highway environment. For an edit-time build, use the component's context menu: **Build ZUNIVO Highway**.
+5. Add the vehicle root with a Rigidbody, VehicleController, four WheelColliders, visible wheel meshes, and VehicleInput.
+6. Add a camera with VehicleCameraFollow and assign the vehicle as its target.
+7. Connect mobile UI controls to VehicleInput's SetSteering, SetThrottle, and SetBrake methods; reset values when touch is released.
 
-For mobile UI, connect touch controls to VehicleInput's SetSteering, SetThrottle, and SetBrake methods, and reset the relevant values on pointer release.
+## Next stages
 
-## Planned next stages
-
-1. Build and validate the first drivable test scene.
-2. Add a detailed vehicle model and a polished road environment.
-3. Profile and optimise on real Android hardware.
-4. Expand to trucks, motorcycles, additional environments, and online game modes.
+1. Replace the blockout road and scenery with detailed, realistic art assets and road markings.
+2. Add a high-quality car model, wheel setup, materials, and vehicle audio.
+3. Tune handling and profile performance on real Android devices.
+4. Expand to trucks, motorcycles, more routes, and online game modes.
 
 ## Quality goals
 
-Prioritise stable frame rates, clear visuals, responsive controls, and reliable behaviour on supported Android hardware. High-end visual effects must scale down gracefully on lower-powered phones.
-
-The scripts are a starting foundation and still require Unity scene assembly, tuning, compilation, and device testing before they can be called playable or production-ready.
+Prioritise clear visuals, responsive controls, stable frame rates, and reliable behaviour on supported Android hardware. Scale effects and scenery detail to device capability. The scripts still require Unity scene assembly, compilation, tuning, and Android device testing before the game can be called playable or production-ready.
