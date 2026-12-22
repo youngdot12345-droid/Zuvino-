@@ -61,6 +61,8 @@ public sealed class HighwayEnvironmentBuilder : MonoBehaviour
         BuildGround();
         BuildRoad();
         BuildRoadsideSafety();
+        BuildRoadSigns();
+        BuildOverheadGantries();
         BuildScenery();
         SetupLightingAndAtmosphere();
     }
@@ -225,6 +227,55 @@ public sealed class HighwayEnvironmentBuilder : MonoBehaviour
         }
         sun.intensity = 1.15f;
         sun.shadows = LightShadows.Soft;
+    }
+
+
+    private void BuildRoadSigns()
+    {
+        Material signFace = MakeMaterial("Road signs | reflective green", new Color(0.025f, 0.24f, 0.12f), 0.35f, 0.0f);
+        Material signWhite = MakeMaterial("Road signs | reflective white", new Color(0.92f, 0.92f, 0.86f), 0.25f, 0.0f);
+        Material signBlue = MakeMaterial("Road signs | service blue", new Color(0.04f, 0.18f, 0.42f), 0.25f, 0.0f);
+
+        for (int i = 0; i < 4; i++)
+        {
+            float z = 95f + i * 145f;
+            if (z >= roadLength - 12f) break;
+            int side = i % 2 == 0 ? -1 : 1;
+            float x = side * (roadWidth * 0.5f + shoulderWidth + 4.2f);
+            CreateCube("Highway sign post", new Vector3(x, 3.2f, z),
+                new Vector3(0.22f, 6.4f, 0.22f), concrete);
+            CreateCube("Highway direction sign", new Vector3(x, 5.2f, z),
+                new Vector3(4.8f, 2.1f, 0.18f), signFace);
+            CreateCube("Sign reflective header", new Vector3(x, 6.05f, z - 0.105f),
+                new Vector3(4.35f, 0.09f, 0.035f), signWhite);
+            if (i % 2 == 1)
+                CreateCube("Services information panel", new Vector3(x, 2.0f, z + 3f),
+                    new Vector3(2.7f, 1.3f, 0.16f), signBlue);
+        }
+    }
+
+    private void BuildOverheadGantries()
+    {
+        Material gantryMetal = MakeMaterial("Gantry | coated steel", new Color(0.28f, 0.31f, 0.33f), 0.55f, 0.65f);
+        Material gantryPanel = MakeMaterial("Gantry | sign panels", new Color(0.025f, 0.22f, 0.12f), 0.3f, 0.0f);
+
+        for (float z = 175f; z < roadLength - 20f; z += 230f)
+        {
+            float postX = roadWidth * 0.5f + shoulderWidth + 1.2f;
+            CreateCube("Overhead gantry left column", new Vector3(-postX, 5.3f, z),
+                new Vector3(0.45f, 10.6f, 0.45f), gantryMetal);
+            CreateCube("Overhead gantry right column", new Vector3(postX, 5.3f, z),
+                new Vector3(0.45f, 10.6f, 0.45f), gantryMetal);
+            CreateCube("Overhead gantry crossbeam", new Vector3(0f, 10.35f, z),
+                new Vector3(roadWidth + shoulderWidth * 2f + 3f, 0.5f, 0.5f), gantryMetal);
+
+            for (int lane = 0; lane < 4; lane++)
+            {
+                float x = -roadWidth * 0.375f + lane * (roadWidth * 0.25f);
+                CreateCube("Overhead lane information panel", new Vector3(x, 9.35f, z),
+                    new Vector3(3.6f, 1.35f, 0.18f), gantryPanel);
+            }
+        }
     }
 
     private void CreateCube(string objectName, Vector3 position, Vector3 size, Material material)
