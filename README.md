@@ -4,23 +4,40 @@ ZUNIVO is a mobile-first 3D gaming platform focused on driving and racing.
 
 ## Fresh project direction
 
-This repository is being restarted as a game project. The previous social-app implementation has been removed from the current `main` branch.
+The current `main` branch is a clean restart for a driving and racing game. The old social-app implementation is not part of the current working tree.
 
-## First development milestone
+## Current development milestone: vehicle foundation
 
-Build a playable 3D driving environment inspired by the open-world feel of Payback 2, with ZUNIVO's own visual identity.
+The first Unity C# foundation is now in `Assets/Scripts/Vehicle/`:
+- `VehicleInput.cs` — keyboard input plus public methods for mobile touch controls.
+- `VehicleController.cs` — four-wheel WheelCollider driving, steering, braking, and basic stability force.
+- `VehicleCameraFollow.cs` — smooth third-person chase camera.
+- `.gitignore` — ignores Unity-generated and local IDE files.
 
-Planned foundations:
-- 3D environment with roads, terrain, buildings, and scenery
-- Vehicle-focused gameplay: cars first, then trucks and motorcycles
-- Responsive driving controls and believable vehicle handling
-- Mobile performance testing and optimisation
-- Online features added after the core driving experience is stable
+## Unity scene setup
 
-## Technical approach
+This repository currently contains the starter scripts, not a complete Unity-generated project or playable scene.
 
-The intended game foundation is Unity 3D with the Universal Render Pipeline (URP), targeting Android devices. The project should be built and tested in stages; this repository README is the clean-start marker, not a claim that the game is already playable.
+To assemble the first test scene in Unity:
+1. Create a new Unity 3D (URP) project using Unity Hub.
+2. Copy this repository's `Assets/Scripts` folder into the project.
+3. Create a simple test car root with a Rigidbody and VehicleController.
+4. Add four WheelColliders and assign them, plus the visible wheel meshes, in the Inspector.
+5. Add VehicleInput to the car and assign it to VehicleController.
+6. Add a Camera with VehicleCameraFollow and assign the car as its target.
+7. Add a flat test surface and barriers, then tune suspension, mass, torque, and braking before building for Android.
+
+For mobile UI, connect touch controls to VehicleInput's SetSteering, SetThrottle, and SetBrake methods, and reset the relevant values on pointer release.
+
+## Planned next stages
+
+1. Build and validate the first drivable test scene.
+2. Add a detailed vehicle model and a polished road environment.
+3. Profile and optimise on real Android hardware.
+4. Expand to trucks, motorcycles, additional environments, and online game modes.
 
 ## Quality goals
 
 Prioritise stable frame rates, clear visuals, responsive controls, and reliable behaviour on supported Android hardware. High-end visual effects must scale down gracefully on lower-powered phones.
+
+The scripts are a starting foundation and still require Unity scene assembly, tuning, compilation, and device testing before they can be called playable or production-ready.
