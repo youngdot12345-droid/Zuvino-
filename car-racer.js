@@ -1,6 +1,7 @@
 const canvas=document.getElementById("track"),ctx=canvas.getContext("2d");
 const scoreEl=document.getElementById("score"),bestEl=document.getElementById("best"),speedEl=document.getElementById("speed"),overlay=document.getElementById("overlay"),title=document.getElementById("overlay-title"),copy=document.getElementById("overlay-copy"),startBtn=document.getElementById("start");
-const readBest=()=>{try{return Number(localStorage.getItem("zunivo-racer-best")||0)||0}catch{return 0}};const saveBest=value=>{try{localStorage.setItem("zunivo-racer-best",String(value))}catch{}};\nlet W=360,H=480,player,traffic=[],score=0,scoreTime=0,best=readBest(),running=false,last=0,spawn=0,roadOffset=0,keys={left:false,right:false},raf=0;
+const readBest=()=>{try{return Number(localStorage.getItem("zunivo-racer-best")||0)||0}catch{return 0}};const saveBest=value=>{try{localStorage.setItem("zunivo-racer-best",String(value))}catch{}};
+let W=360,H=480,player,traffic=[],score=0,scoreTime=0,best=readBest(),running=false,last=0,spawn=0,roadOffset=0,keys={left:false,right:false},raf=0;
 bestEl.textContent=best;
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=Math.max(280,r.width);H=Math.max(350,r.height);canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw()}
 function reset(){player={x:W/2,y:H-75,w:32,h:52};traffic=[];score=0;scoreTime=0;spawn=0;roadOffset=0;scoreEl.textContent="0";speedEl.textContent="1x"}
