@@ -39,3 +39,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&running&&!
 document.querySelectorAll(".mode-btn").forEach(btn=>btn.addEventListener("click",()=>{if(running)return;mode=btn.dataset.mode;document.querySelectorAll(".mode-btn").forEach(b=>b.classList.toggle("selected",b===btn));document.getElementById("raceName").textContent=mode==="truck"?"Truck Rally":mode==="bike"?"Bike Rush":"Street Sprint";document.getElementById("raceDescription").textContent=mode==="truck"?"Drive a heavy truck • Avoid traffic":mode==="bike"?"Ride your motorcycle • Weave through traffic":"Dodge traffic • Beat your distance record";document.getElementById("overlayTitle").textContent=mode==="truck"?"Ready for Truck Rally?":mode==="bike"?"Ready for Bike Rush?":"Ready to race?";document.getElementById("overlayText").textContent=mode==="truck"?"Handle a heavier vehicle and keep your truck clear of traffic.":mode==="bike"?"Ride carefully and steer around traffic.":"Tap start, then steer left and right to avoid traffic.";bestKeyForMode();reset();}));
 function bestKeyForMode(){bestKey=mode==="truck"?"zunivo-truck-rally-best":mode==="bike"?"zunivo-bike-rush-best":"zunivo-street-sprint-best";best=Number(localStorage.getItem(bestKey)||0);bestEl.textContent=best+" m";}
 window.addEventListener("resize",resize);resize();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(error => console.warn("Zunivo offline support could not be enabled.", error)));
+}
